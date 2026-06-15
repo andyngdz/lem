@@ -4,3 +4,15 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+directories = "6.0"
+iced = "0.14"
+notify-rust = "4.17"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+wry = "0.55"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
