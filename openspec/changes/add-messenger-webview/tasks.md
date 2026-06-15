@@ -1,8 +1,8 @@
 ## 1. Project Setup
 
-- [ ] 1.1 Add iced, wry, notify-rust, serde, serde_json, directories, thiserror, tracing, and tracing-subscriber dependencies to `Cargo.toml`.
-- [ ] 1.2 Add Linux-only GTK dependency configuration needed by the wry Linux integration.
-- [ ] 1.3 Replace the hello-world binary with `src/lib.rs`, `src/app.rs`, `src/webview.rs`, `src/ipc.rs`, `src/notification.rs`, and a wiring-only `src/main.rs`.
+- [x] 1.1 Add iced, wry, notify-rust, serde, serde_json, directories, thiserror, tracing, and tracing-subscriber dependencies to `Cargo.toml`.
+- [x] 1.2 Add Linux-only GTK dependency configuration needed by the wry Linux integration.
+- [x] 1.3 Replace the hello-world binary with `src/lib.rs`, `src/app.rs`, `src/webview.rs`, `src/ipc.rs`, `src/notification.rs`, and a wiring-only `src/main.rs`.
 
 ## 2. IPC And Notification Bridge
 
