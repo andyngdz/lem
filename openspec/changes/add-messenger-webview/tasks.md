@@ -14,12 +14,12 @@
 
 ## 3. Webview And Iced Integration
 
-- [ ] 3.1 Implement persistent webview context creation under the app data directory.
-- [ ] 3.2 Attach a wry webview to the iced native window and load `https://www.facebook.com/messages`.
-- [ ] 3.3 Inject the notification bridge script and wire the wry IPC handler to native notifications.
-- [ ] 3.4 Handle window resize so the webview continues to fill the app window.
-- [ ] 3.5 Add Linux X11/XWayland event pumping needed for the embedded webview.
-- [ ] 3.6 Display an actionable startup error in the iced view if webview attachment fails.
+- [x] 3.1 Implement persistent webview context creation under the app data directory.
+- [x] 3.2 Attach a wry webview to the iced native window and load `https://www.facebook.com/messages`.
+- [x] 3.3 Inject the notification bridge script and wire the wry IPC handler to native notifications.
+- [x] 3.4 Handle window resize so the webview continues to fill the app window.
+- [x] 3.5 Add Linux X11/XWayland event pumping needed for the embedded webview.
+- [x] 3.6 Display an actionable startup error in the iced view if webview attachment fails.
 
 ## 4. Verification
 
