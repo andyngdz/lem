@@ -6,11 +6,11 @@
 
 ## 2. IPC And Notification Bridge
 
-- [ ] 2.1 Implement typed IPC parsing for notification messages in `src/features/messenger_wrapper/domain.rs`.
-- [ ] 2.2 Add unit tests for valid notification IPC, invalid JSON, unknown message type, and empty-title rejection.
-- [ ] 2.3 Implement native notification mapping and display ownership in `src/features/messenger_wrapper/services/notifications.rs`.
-- [ ] 2.4 Add non-displaying unit tests for notification mapping behavior.
-- [ ] 2.5 Add a `src/features/notification_bridge/` TypeScript bridge feature and compiled `dist/notification_bridge.js` to override the embedded page's Notification API and send notification IPC messages.
+- [x] 2.1 Implement typed IPC parsing for notification messages in `src/features/messenger_wrapper/domain.rs`.
+- [x] 2.2 Add unit tests for valid notification IPC, invalid JSON, unknown message type, and empty-title rejection.
+- [x] 2.3 Implement native notification mapping and display ownership in `src/features/messenger_wrapper/services/notifications.rs`.
+- [x] 2.4 Add non-displaying unit tests for notification mapping behavior.
+- [x] 2.5 Add a `src/features/notification_bridge/` TypeScript bridge feature and compiled `dist/notification_bridge.js` to override the embedded page's Notification API and send notification IPC messages.
 
 ## 3. Webview And Iced Integration
 
