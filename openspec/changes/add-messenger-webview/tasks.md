@@ -2,15 +2,15 @@
 
 - [x] 1.1 Add iced, wry, notify-rust, serde, serde_json, directories, thiserror, tracing, and tracing-subscriber dependencies to `Cargo.toml`.
 - [x] 1.2 Add Linux-only GTK dependency configuration needed by the wry Linux integration.
-- [x] 1.3 Replace the hello-world binary with `src/lib.rs`, `src/app.rs`, `src/webview.rs`, `src/ipc.rs`, `src/notification.rs`, and a wiring-only `src/main.rs`.
+- [x] 1.3 Replace the hello-world binary with `src/lib.rs`, a `src/features/messenger_wrapper/` feature boundary, and a wiring-only `src/main.rs`.
 
 ## 2. IPC And Notification Bridge
 
-- [ ] 2.1 Implement typed IPC parsing for notification messages in `src/ipc.rs`.
+- [ ] 2.1 Implement typed IPC parsing for notification messages in `src/features/messenger_wrapper/domain.rs`.
 - [ ] 2.2 Add unit tests for valid notification IPC, invalid JSON, unknown message type, and empty-title rejection.
-- [ ] 2.3 Implement native notification mapping and display ownership in `src/notification.rs`.
+- [ ] 2.3 Implement native notification mapping and display ownership in `src/features/messenger_wrapper/services/notifications.rs`.
 - [ ] 2.4 Add non-displaying unit tests for notification mapping behavior.
-- [ ] 2.5 Add `src/notification_bridge.js` to override the embedded page's Notification API and send notification IPC messages.
+- [ ] 2.5 Add a `src/features/notification_bridge/` TypeScript bridge feature and compiled `dist/notification_bridge.js` to override the embedded page's Notification API and send notification IPC messages.
 
 ## 3. Webview And Iced Integration
 

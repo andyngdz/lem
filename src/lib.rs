@@ -1,6 +1,3 @@
-mod app;
-mod ipc;
-mod notification;
-mod webview;
+mod features;
 
-pub use app::run;
+pub use features::messenger_wrapper::run;

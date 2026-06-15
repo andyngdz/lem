@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["DOM", "ES2020"],
+    "module": "none",
+    "noEmitOnError": true,
+    "outFile": "src/features/notification_bridge/dist/notification_bridge.js",
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2020"
+  },
+  "files": [
+    "src/types.ts",
+    "src/features/notification_bridge/interfaces/notification_bridge.ts",
+    "src/features/notification_bridge/services/notification_bridge.ts"
+  ]
+}
