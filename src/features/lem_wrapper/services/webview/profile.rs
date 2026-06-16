@@ -10,7 +10,7 @@ const PROFILE_DIRECTORY_NAME: &str = "webview-profile";
 
 /// Creates a persistent webview context backed by the app data directory.
 pub(super) fn create_web_context() -> Result<WebContext, WebviewError> {
-    let profile_directory = messenger_profile_directory()?;
+    let profile_directory = lem_profile_directory()?;
     fs::create_dir_all(&profile_directory).map_err(|source| WebviewError::ProfileDirectory {
         path: profile_directory.clone(),
         source,
@@ -19,8 +19,8 @@ pub(super) fn create_web_context() -> Result<WebContext, WebviewError> {
     Ok(WebContext::new(Some(profile_directory)))
 }
 
-fn messenger_profile_directory() -> Result<PathBuf, WebviewError> {
-    let Some(project_dirs) = ProjectDirs::from("com", "AndyDNguyen", "Messenger") else {
+fn lem_profile_directory() -> Result<PathBuf, WebviewError> {
+    let Some(project_dirs) = ProjectDirs::from("com", "AndyDNguyen", "Lem") else {
         return Err(WebviewError::AppDataDirectoryUnavailable);
     };
 
@@ -39,11 +39,11 @@ mod tests {
 
     #[test]
     fn profile_directory_uses_stable_webview_profile_child() {
-        let profile_directory = profile_directory(Path::new("/tmp/messenger-data"));
+        let profile_directory = profile_directory(Path::new("/tmp/lem-data"));
 
         assert_eq!(
             profile_directory,
-            Path::new("/tmp/messenger-data").join(PROFILE_DIRECTORY_NAME)
+            Path::new("/tmp/lem-data").join(PROFILE_DIRECTORY_NAME)
         );
     }
 }

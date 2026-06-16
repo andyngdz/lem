@@ -6,7 +6,7 @@ use super::notification::NotificationIpc;
 
 const NOTIFICATION_MESSAGE_TYPE: &str = "notification";
 
-/// Typed IPC messages accepted from the embedded Messenger webview.
+/// Typed IPC messages accepted from the embedded Lem webview.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum IpcMessage {
     Notification(NotificationIpc),
@@ -74,13 +74,13 @@ mod tests {
 
     #[test]
     fn parses_valid_notification_ipc() {
-        let payload = r#"{"type":"notification","title":"Messenger test","body":"Native bridge"}"#;
+        let payload = r#"{"type":"notification","title":"Lem test","body":"Native bridge"}"#;
 
         let message = parse_ipc_message(payload).expect("valid notification payload");
 
         match message {
             IpcMessage::Notification(notification) => {
-                assert_eq!(notification.title(), "Messenger test");
+                assert_eq!(notification.title(), "Lem test");
                 assert_eq!(notification.body(), Some("Native bridge"));
             }
         }
@@ -95,7 +95,7 @@ mod tests {
 
     #[test]
     fn rejects_unknown_message_type() {
-        let payload = r#"{"type":"unknown","title":"Messenger test"}"#;
+        let payload = r#"{"type":"unknown","title":"Lem test"}"#;
 
         let error = parse_ipc_message(payload).expect_err("unknown type should fail");
 

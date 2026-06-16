@@ -12,19 +12,19 @@ use thiserror::Error;
 use wry::raw_window_handle::{HandleError, HasWindowHandle, WindowHandle};
 use wry::{WebContext, WebView, WebViewBuilder};
 
-const MESSENGER_URL: &str = "https://www.facebook.com/messages";
+const LEM_URL: &str = "https://www.facebook.com/messages";
 
 thread_local! {
     static WEBVIEW_RUNTIME: RefCell<Option<WebviewRuntime>> = const { RefCell::new(None) };
 }
 
-/// Errors returned when the Messenger webview cannot be created or updated.
+/// Errors returned when the Lem webview cannot be created or updated.
 #[derive(Debug, Error)]
 pub(crate) enum WebviewError {
     #[error("app data directory is unavailable on this platform")]
     AppDataDirectoryUnavailable,
 
-    #[error("failed to create Messenger profile directory `{path}`")]
+    #[error("failed to create Lem profile directory `{path}`")]
     ProfileDirectory {
         path: PathBuf,
         #[source]
@@ -35,10 +35,10 @@ pub(crate) enum WebviewError {
     #[error("failed to initialize GTK for WebKitGTK: {0}")]
     GtkInit(String),
 
-    #[error("failed to create Messenger webview")]
+    #[error("failed to create Lem webview")]
     Create(#[source] wry::Error),
 
-    #[error("failed to resize Messenger webview")]
+    #[error("failed to resize Lem webview")]
     Resize(#[source] wry::Error),
 }
 
@@ -57,8 +57,8 @@ impl HasWindowHandle for IcedWindowReference<'_> {
     }
 }
 
-/// Attaches the Messenger webview to the iced native window.
-pub(crate) fn attach_messenger_webview(
+/// Attaches the Lem webview to the iced native window.
+pub(crate) fn attach_lem_webview(
     window: &dyn iced::window::Window,
     size: Size,
 ) -> Result<(), WebviewError> {
@@ -77,8 +77,8 @@ pub(crate) fn attach_messenger_webview(
     })
 }
 
-/// Resizes the attached Messenger webview to fill the iced window.
-pub(crate) fn resize_messenger_webview(size: Size) -> Result<(), WebviewError> {
+/// Resizes the attached Lem webview to fill the iced window.
+pub(crate) fn resize_lem_webview(size: Size) -> Result<(), WebviewError> {
     WEBVIEW_RUNTIME.with(|runtime_cell| {
         let runtime = runtime_cell.borrow();
 
@@ -102,7 +102,7 @@ fn create_webview_runtime(
     let mut context = profile::create_web_context()?;
     let parent_window = IcedWindowReference { window };
     let builder = WebViewBuilder::new_with_web_context(&mut context)
-        .with_url(MESSENGER_URL)
+        .with_url(LEM_URL)
         .with_bounds(bounds::webview_bounds(size))
         .with_initialization_script(ipc::initialization_script())
         .with_ipc_handler(ipc::handle_request)

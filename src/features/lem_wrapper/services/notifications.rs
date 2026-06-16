@@ -2,7 +2,7 @@ use super::super::domain::NotificationIpc;
 use notify_rust::Notification;
 use thiserror::Error;
 
-const APP_NAME: &str = "Messenger";
+const APP_NAME: &str = "Lem";
 
 /// Errors returned when native notification display fails.
 #[derive(Debug, Error)]
@@ -11,7 +11,7 @@ pub(crate) enum NativeNotificationError {
     Display(#[from] notify_rust::error::Error),
 }
 
-/// Native notification fields derived from a Messenger web notification.
+/// Native notification fields derived from a bridged web notification.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct NativeNotification {
     app_name: String,
@@ -41,7 +41,7 @@ impl NativeNotification {
     }
 }
 
-/// Displays a Messenger web notification through the host operating system.
+/// Displays a bridged web notification through the host operating system.
 pub(crate) fn show_native_notification(
     notification: &NotificationIpc,
 ) -> Result<(), NativeNotificationError> {
@@ -69,39 +69,35 @@ mod tests {
 
     #[test]
     fn maps_ipc_notification_to_native_fields() {
-        let notification = NotificationIpc::new(
-            "Messenger test".to_owned(),
-            Some("Native bridge".to_owned()),
-        )
-        .expect("valid notification");
+        let notification =
+            NotificationIpc::new("Lem test".to_owned(), Some("Native bridge".to_owned()))
+                .expect("valid notification");
 
         let native_notification = NativeNotification::from_ipc(&notification);
 
         assert_eq!(native_notification.app_name(), APP_NAME);
-        assert_eq!(native_notification.summary(), "Messenger test");
+        assert_eq!(native_notification.summary(), "Lem test");
         assert_eq!(native_notification.body(), Some("Native bridge"));
     }
 
     #[test]
     fn native_builder_sets_display_fields_without_showing() {
-        let notification = NotificationIpc::new(
-            "Messenger test".to_owned(),
-            Some("Native bridge".to_owned()),
-        )
-        .expect("valid notification");
+        let notification =
+            NotificationIpc::new("Lem test".to_owned(), Some("Native bridge".to_owned()))
+                .expect("valid notification");
         let native_notification = NativeNotification::from_ipc(&notification);
 
         let display_notification = build_notification(&native_notification);
 
         assert_eq!(display_notification.appname, APP_NAME);
-        assert_eq!(display_notification.summary, "Messenger test");
+        assert_eq!(display_notification.summary, "Lem test");
         assert_eq!(display_notification.body, "Native bridge");
     }
 
     #[test]
     fn native_builder_leaves_missing_body_empty_without_showing() {
         let notification =
-            NotificationIpc::new("Messenger test".to_owned(), None).expect("valid notification");
+            NotificationIpc::new("Lem test".to_owned(), None).expect("valid notification");
         let native_notification = NativeNotification::from_ipc(&notification);
 
         let display_notification = build_notification(&native_notification);
