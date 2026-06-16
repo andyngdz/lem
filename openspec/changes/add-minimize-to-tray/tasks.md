@@ -6,7 +6,7 @@
 ## 2. Close To Background
 
 - [ ] 2.1 In `src/features/lem_wrapper/services/app.rs`, track the main `window::Id` on `LemApp` (default `None`), set from the `WindowOpened` handler.
-- [ ] 2.2 Add a `CloseRequested(window::Id)` message and a `window::close_requests()` subscription, and handle it by returning `window::change_mode(id, window::Mode::Hidden)` instead of closing the window.
+- [ ] 2.2 Add a payload-less `CloseRequested` message and a `window::close_requests()` subscription, and handle it by hiding the tracked window via `window::set_mode(window_id, window::Mode::Hidden)` (read from `self.window_id`) instead of closing the window.
 - [ ] 2.3 Manually verify (`cargo run`, activate the window close control) that the window hides and the process keeps running instead of exiting; if the iced runtime force-exits on close, stop and flag the close-interception assumption before continuing.
 
 ## 3. First-Time Background Notification
@@ -25,7 +25,7 @@
 
 - [ ] 5.1 In the tray module, add `TrayAction { Open, Quit }`, a pure `menu_action(open_id, quit_id, id)` mapper, a `tray_click_action(event)` mapper (left-click → `Open`; a `_` arm is allowed for the external non-exhaustive `TrayIconEvent`), and `poll_actions()` draining the `MenuEvent` and `TrayIconEvent` receivers.
 - [ ] 5.2 Add `#[cfg(test)]` unit tests for `menu_action` covering open-id, quit-id, and unknown-id mapping.
-- [ ] 5.3 In `app.rs`, replace the Linux-only pump tick with a cross-platform `Tick` message and subscription (16ms on Linux, 100ms elsewhere); on each tick, pump platform events and apply `tray::poll_actions()` — `Open` → batch `window::change_mode(id, Windowed)` + `gain_focus`; `Quit` → `window::close(id)` using the tracked window id.
+- [ ] 5.3 In `app.rs`, replace the Linux-only pump tick with a cross-platform `Tick` message and subscription (16ms on Linux, 100ms elsewhere); on each tick, pump platform events and apply `tray::poll_actions()` — `Open` → batch `window::set_mode(window_id, window::Mode::Windowed)` + `gain_focus`; `Quit` → `window::close(window_id)` using the tracked window id.
 - [ ] 5.4 Manually verify restore (`Open Lem` shows and focuses the window) and quit (`Quit` exits the process and removes the tray icon).
 
 ## 6. Verification

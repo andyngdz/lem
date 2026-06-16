@@ -24,6 +24,7 @@ enum WebviewStatus {
 
 struct LemApp {
     webview_status: WebviewStatus,
+    window_id: Option<window::Id>,
 }
 
 #[derive(Debug, Clone)]
@@ -32,6 +33,7 @@ enum Message {
     WindowSizeReady(window::Id, Size),
     WebviewAttached(Result<(), String>),
     WindowResized(window::Id, Size),
+    CloseRequested,
     #[cfg(target_os = "linux")]
     PlatformEventsRequested,
 }
@@ -53,6 +55,7 @@ impl Default for LemApp {
     fn default() -> Self {
         Self {
             webview_status: WebviewStatus::Pending,
+            window_id: None,
         }
     }
 }
@@ -63,6 +66,7 @@ impl LemApp {
 
         match message {
             Message::WindowOpened(window_id) => {
+                self.window_id = Some(window_id);
                 window::size(window_id).map(move |size| Message::WindowSizeReady(window_id, size))
             }
             Message::WindowSizeReady(window_id, size) => {
@@ -87,6 +91,13 @@ impl LemApp {
                 }
 
                 Task::none()
+            }
+            Message::CloseRequested => {
+                let Some(window_id) = self.window_id else {
+                    return Task::none();
+                };
+
+                window::set_mode(window_id, window::Mode::Hidden)
             }
             #[cfg(target_os = "linux")]
             Message::PlatformEventsRequested => Task::none(),
@@ -126,6 +137,9 @@ impl LemApp {
             window::open_events().map(Message::WindowOpened),
             window::resize_events()
                 .map(|(window_id, size)| Message::WindowResized(window_id, size)),
+            // Single-window app: a close request always targets the main window,
+            // so the emitted id is ignored in favor of the tracked `self.window_id`.
+            window::close_requests().map(|_window_id| Message::CloseRequested),
             platform_events_subscription(),
         ])
     }
@@ -172,6 +186,7 @@ mod tests {
     fn app_ready_style_lets_webview_surface_show_through() {
         let app = LemApp {
             webview_status: WebviewStatus::Ready,
+            window_id: None,
         };
         let style = app.style(&Theme::Dark);
 
