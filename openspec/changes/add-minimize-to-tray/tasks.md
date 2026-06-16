@@ -36,3 +36,5 @@
 - [ ] 6.4 Manual desktop launch (outside WSL2): tray icon appears; closing hides the window and shows the background notice exactly once; `Open Lem` restores and focuses; `Quit` exits; the notice does not repeat on later hides.
 
 > Manual GUI steps 2.3, 5.4, and 6.4 are deferred to a desktop session: they need a running display and a Linux AppIndicator/StatusNotifier provider, neither available in this headless WSL2 environment. All code, unit tests (21), the Rust hard gate, and strict OpenSpec validation passed.
+>
+> Follow-up fix: `run()` now sets `.exit_on_close_request(false)`; without it iced closed the window itself on the X (its default), exiting the app before the `CloseRequested` hide could take effect. This is the behavior step 2.3 verifies.

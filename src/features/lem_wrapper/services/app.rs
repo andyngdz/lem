@@ -46,6 +46,9 @@ pub fn run() -> iced::Result {
         .centered()
         .resizable(true)
         .transparent(true)
+        // Keep the process running when the window is closed; `CloseRequested`
+        // hides the window to the tray instead of exiting (see `update`).
+        .exit_on_close_request(false)
         .style(LemApp::style)
         .subscription(LemApp::subscription)
         .run()
