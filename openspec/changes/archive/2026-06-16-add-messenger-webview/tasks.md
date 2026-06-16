@@ -23,9 +23,16 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Run `rtk cargo fmt --all -- --check` and confirm it passes.
-- [ ] 4.2 Run `rtk cargo check --workspace --all-targets --all-features` and confirm it passes on a desktop OS with required webview system libraries installed.
-- [ ] 4.3 Run `rtk cargo clippy --workspace --all-targets --all-features -- -D warnings` and confirm it passes.
-- [ ] 4.4 Run `rtk cargo test --workspace --all-features` and confirm it passes.
-- [ ] 4.5 Run `rtk hardgate rust --scope src` and any gates reported by `rtk hardgate changed --repo /home/andy/Projects/messenger-desktop-app`.
-- [ ] 4.6 Manually launch the app, verify Messenger loads, verify login persists after restart, and verify `new Notification("Messenger test", { body: "Native bridge" })` produces a native OS notification.
+- [x] 4.1 Run `rtk cargo fmt --all -- --check` and confirm it passes.
+- [x] 4.2 Run `rtk cargo check --workspace --all-targets --all-features` and confirm it passes on a desktop OS with required webview system libraries installed.
+- [x] 4.3 Run `rtk cargo clippy --workspace --all-targets --all-features -- -D warnings` and confirm it passes.
+- [x] 4.4 Run `rtk cargo test --workspace --all-features` and confirm it passes.
+- [x] 4.5 Run `rtk hardgate rust --scope src` and any gates reported by `rtk hardgate changed --repo /home/andy/Projects/messenger-desktop-app`.
+- [x] 4.6 Manually launch the app, verify Messenger loads, verify login persists after restart, and verify `new Notification("Messenger test", { body: "Native bridge" })` produces a native OS notification.
+
+## 5. Messenger Chrome And Layout
+
+- [x] 5.1 Hide the Facebook top bar by offsetting the webview bounds upward by the bar height in `services/webview/bounds.rs`, and re-assert the bounds after construction to avoid a startup flash, with unit tests for the crop offset and clamped dimensions.
+- [x] 5.2 Default the app window to a narrow width suited to Messenger's responsive layout in `services/app.rs`, with a unit test asserting the default size.
+- [x] 5.3 Hide webview scrollbars while keeping content scrollable via CSS injected by the notification bridge.
+- [x] 5.4 Manually launch the app and verify the Facebook top bar is hidden with no startup flash, the window opens narrow, and content scrolls without visible scrollbars.

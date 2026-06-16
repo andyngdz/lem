@@ -51,3 +51,20 @@ The system SHALL support Windows, macOS, and Linux X11/XWayland desktop sessions
 #### Scenario: Linux desktop prerequisites are present
 - **WHEN** the app runs on Linux with required WebKitGTK libraries in an X11 or XWayland session
 - **THEN** the app launches the Messenger webview
+
+### Requirement: Messenger chrome and layout
+The system SHALL present Messenger without the Facebook top bar, SHALL default to a narrow window suited to Messenger's responsive layout, and SHALL hide webview scrollbars while keeping content scrollable. The top bar SHALL be removed without depending on Facebook's DOM markup.
+
+#### Scenario: App launch hides the Facebook top bar
+- **WHEN** the app launches and the embedded webview loads Messenger
+- **THEN** the Facebook top bar (logo, search, and account controls) is not visible
+- **AND** the bar is removed by offsetting the webview bounds rather than editing Facebook's DOM
+
+#### Scenario: Default window opens narrow
+- **WHEN** the user starts the app with no previously saved window size
+- **THEN** the window opens at a narrow width suited to Messenger's responsive layout
+
+#### Scenario: Scrollbars are hidden but content scrolls
+- **WHEN** Messenger content overflows the webview viewport
+- **THEN** no scrollbar is rendered
+- **AND** the user can still scroll the content

@@ -49,12 +49,21 @@ The repository is a minimal Rust 2024 binary with no application logic beyond `p
    - Rationale: the iced+wry raw-window path is straightforward on Windows/macOS and practical on Linux X11/XWayland; native Wayland support requires a different Linux integration path.
    - Alternative considered: require native Wayland support now. That would expand scope and likely reduce iced ownership of the windowing layer.
 
+8. Hide the Facebook top bar by cropping the webview at the window level instead of manipulating Facebook's DOM.
+   - Rationale: the visible bar on the Messenger page is built from elements that resist DOM hiding (zero-size wrappers, React re-renders that wipe inline edits) and depend on brittle aria-labels. Offsetting the webview bounds upward by the bar height clips it off the top edge regardless of Facebook's markup, and the bounds are re-asserted after construction so the bar does not flash before the crop applies.
+   - Alternative considered: inject CSS/JS to hide the bar by selector. Rejected because the selectors are unstable and Facebook re-renders defeat manual hiding.
+
+9. Default to a narrow window and hide scrollbars via injected CSS in the existing notification bridge.
+   - Rationale: a narrow default width triggers Messenger's responsive layout without a mobile user agent (Facebook degrades or blocks mobile-UA web sessions), and a small `::-webkit-scrollbar`/`scrollbar-width` rule hides scrollbars while keeping scrolling functional. The rule rides in the already-injected bridge to avoid a second injection path.
+   - Alternative considered: a mobile user agent for a true mobile layout. Rejected because Facebook stops or degrades mobile web Messenger.
+
 ## Risks / Trade-offs
 
 - Webview/browser differences can affect Messenger login, cookies, or permission prompts. Mitigation: use a persistent webview context and manually verify login persistence on each target OS.
 - Notification bridging can break if Messenger changes how it calls the Notification API. Mitigation: keep the TypeScript bridge limited to the standard `Notification` constructor and `requestPermission` surface, compile it to the injected JavaScript artifact, and add a manual console verification command.
 - Linux desktop dependencies are external to Cargo. Mitigation: document WebKitGTK prerequisites and require real desktop verification outside WSL2.
 - The bridge can only notify while the process is running. Mitigation: keep after-exit notifications explicitly out of scope.
+- The top-bar crop height is a fixed offset tied to Facebook's current bar height; a Facebook layout change can over- or under-crop. Mitigation: keep the crop height in one named constant and re-measure if the bar height changes.
 
 ## Migration Plan
 

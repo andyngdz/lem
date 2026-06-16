@@ -7,7 +7,8 @@ The project currently contains only the default Rust binary, so there is no desk
 - Add an iced-managed desktop window that embeds `https://www.facebook.com/messages`.
 - Add a persistent webview profile so Messenger login/session state survives app restarts.
 - Add a TypeScript-authored notification bridge that compiles to the JavaScript injected into the webview and converts Messenger web notifications into native OS notifications while the app is open or minimized.
-- Add focused Rust tests for IPC parsing, notification mapping, and bridge script inclusion, plus TypeScript typechecking for the bridge source.
+- Hide the Facebook top bar by offsetting the webview bounds upward (a DOM-independent native crop), default to a narrow window suited to Messenger's responsive layout, and hide webview scrollbars while keeping content scrollable.
+- Add focused Rust tests for IPC parsing, notification mapping, bridge script inclusion, the top-bar crop bounds, and the default window size, plus TypeScript typechecking for the bridge source.
 - Add cross-platform desktop dependencies with Linux X11/XWayland support and documented WebKitGTK prerequisites.
 
 ## Capabilities
