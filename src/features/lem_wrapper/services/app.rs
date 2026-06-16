@@ -1,10 +1,9 @@
-#[cfg(target_os = "linux")]
 use std::time::Duration;
 
 use iced::widget::{center, column, text};
 use iced::{Color, Element, Size, Subscription, Task, Theme, theme, window};
 
-use super::webview;
+use super::{tray, webview};
 
 const APP_TITLE: &str = "Lem";
 const INITIAL_WINDOW_SIZE: Size = Size::new(420.0, 900.0);
@@ -13,7 +12,9 @@ const ERROR_TITLE: &str = "Lem could not open.";
 const ERROR_RECOVERY: &str =
     "Check that desktop webview prerequisites are installed and that Linux is using X11/XWayland.";
 #[cfg(target_os = "linux")]
-const GTK_EVENT_PUMP_INTERVAL: Duration = Duration::from_millis(16);
+const EVENT_TICK_INTERVAL: Duration = Duration::from_millis(16);
+#[cfg(not(target_os = "linux"))]
+const EVENT_TICK_INTERVAL: Duration = Duration::from_millis(100);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum WebviewStatus {
@@ -34,8 +35,7 @@ enum Message {
     WebviewAttached(Result<(), String>),
     WindowResized(window::Id, Size),
     CloseRequested,
-    #[cfg(target_os = "linux")]
-    PlatformEventsRequested,
+    Tick,
 }
 
 /// Runs the Lem desktop application.
@@ -78,7 +78,7 @@ impl LemApp {
             Message::WebviewAttached(Ok(())) => {
                 self.webview_status = WebviewStatus::Ready;
 
-                if let Err(error) = super::tray::ensure_built() {
+                if let Err(error) = tray::ensure_built() {
                     tracing::warn!(error = %error, "failed to build the system tray");
                 }
 
@@ -108,8 +108,26 @@ impl LemApp {
 
                 window::set_mode(window_id, window::Mode::Hidden)
             }
-            #[cfg(target_os = "linux")]
-            Message::PlatformEventsRequested => Task::none(),
+            Message::Tick => {
+                let tasks: Vec<Task<Message>> = tray::poll_actions()
+                    .into_iter()
+                    .filter_map(|action| self.tray_action_task(action))
+                    .collect();
+
+                Task::batch(tasks)
+            }
+        }
+    }
+
+    fn tray_action_task(&self, action: tray::TrayAction) -> Option<Task<Message>> {
+        let window_id = self.window_id?;
+
+        match action {
+            tray::TrayAction::Open => Some(Task::batch([
+                window::set_mode(window_id, window::Mode::Windowed),
+                window::gain_focus(window_id),
+            ])),
+            tray::TrayAction::Quit => Some(window::close(window_id)),
         }
     }
 
@@ -149,7 +167,7 @@ impl LemApp {
             // Single-window app: a close request always targets the main window,
             // so the emitted id is ignored in favor of the tracked `self.window_id`.
             window::close_requests().map(|_window_id| Message::CloseRequested),
-            platform_events_subscription(),
+            event_tick_subscription(),
         ])
     }
 }
@@ -158,14 +176,8 @@ fn startup_error_message(error: webview::WebviewError) -> String {
     format!("{error}\n{ERROR_RECOVERY}")
 }
 
-#[cfg(target_os = "linux")]
-fn platform_events_subscription() -> Subscription<Message> {
-    iced::time::every(GTK_EVENT_PUMP_INTERVAL).map(|_| Message::PlatformEventsRequested)
-}
-
-#[cfg(not(target_os = "linux"))]
-fn platform_events_subscription() -> Subscription<Message> {
-    Subscription::none()
+fn event_tick_subscription() -> Subscription<Message> {
+    iced::time::every(EVENT_TICK_INTERVAL).map(|_| Message::Tick)
 }
 
 #[cfg(test)]
