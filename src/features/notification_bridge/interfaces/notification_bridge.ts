@@ -2,13 +2,13 @@ enum TBridgeMessageType {
   Notification = "notification",
 }
 
-interface IMessengerIpc {
+interface ILemIpc {
   postMessage?: ValueChanged<string>;
 }
 
 interface Window {
-  __messengerNotificationBridgeInstalled?: boolean;
-  ipc?: IMessengerIpc;
+  __lemNotificationBridgeInstalled?: boolean;
+  ipc?: ILemIpc;
 }
 
 interface IBridgeNotificationPayload {
@@ -17,7 +17,7 @@ interface IBridgeNotificationPayload {
   body?: string;
 }
 
-interface IMessengerNotificationInstance {
+interface ILemNotificationInstance {
   title: string;
   body: string;
   tag: string;

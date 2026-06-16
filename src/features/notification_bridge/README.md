@@ -1,6 +1,6 @@
 # Notification Bridge
 
-TypeScript source for the JavaScript injected into the Messenger webview.
+TypeScript source for the JavaScript injected into the Lem webview.
 
 Build with:
 

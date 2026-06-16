@@ -1,6 +1,6 @@
 const GRANTED_PERMISSION: NotificationPermission = "granted";
 const EMPTY_TEXT = "";
-const MESSENGER_APP_STYLE_ELEMENT_ID = "messenger-desktop-app-styles";
+const LEM_STYLE_ELEMENT_ID = "lem-styles";
 const APP_STYLES_CSS = `
 *::-webkit-scrollbar {
   display: none !important;
@@ -13,7 +13,7 @@ const APP_STYLES_CSS = `
 
 const isPostMessageCallback = (
   callback: unknown,
-): callback is NonNullable<IMessengerIpc["postMessage"]> => {
+): callback is NonNullable<ILemIpc["postMessage"]> => {
   return callback instanceof Function;
 };
 
@@ -34,7 +34,7 @@ const postBridgePayload = (payload: IBridgeNotificationPayload) => {
 };
 
 const installAppStyles = () => {
-  if (document.getElementById(MESSENGER_APP_STYLE_ELEMENT_ID)) {
+  if (document.getElementById(LEM_STYLE_ELEMENT_ID)) {
     return;
   }
 
@@ -45,7 +45,7 @@ const installAppStyles = () => {
   }
 
   const styleElement = document.createElement("style");
-  styleElement.id = MESSENGER_APP_STYLE_ELEMENT_ID;
+  styleElement.id = LEM_STYLE_ELEMENT_ID;
   styleElement.textContent = APP_STYLES_CSS;
   styleHost.appendChild(styleElement);
 };
@@ -55,10 +55,10 @@ const scheduleAppStyles = () => {
   document.addEventListener("DOMContentLoaded", installAppStyles);
 };
 
-const installMessengerNotificationBridge = () => {
+const installLemNotificationBridge = () => {
   scheduleAppStyles();
 
-  if (window.__messengerNotificationBridgeInstalled) {
+  if (window.__lemNotificationBridgeInstalled) {
     return;
   }
 
@@ -100,15 +100,15 @@ const installMessengerNotificationBridge = () => {
     return permissionResult;
   };
 
-  Object.defineProperty(window, "__messengerNotificationBridgeInstalled", {
+  Object.defineProperty(window, "__lemNotificationBridgeInstalled", {
     configurable: false,
     value: true,
     writable: false,
   });
 
   const OriginalNotification = window.Notification;
-  const MessengerNotification = function MessengerNotification(
-    this: IMessengerNotificationInstance,
+  const LemNotification = function LemNotification(
+    this: ILemNotificationInstance,
     title: string,
     options: NotificationOptions = {},
   ) {
@@ -126,33 +126,33 @@ const installMessengerNotificationBridge = () => {
   };
 
   if (OriginalNotification) {
-    MessengerNotification.prototype = Object.create(OriginalNotification.prototype);
+    LemNotification.prototype = Object.create(OriginalNotification.prototype);
   }
 
-  Object.defineProperty(MessengerNotification.prototype, "constructor", {
+  Object.defineProperty(LemNotification.prototype, "constructor", {
     configurable: true,
-    value: MessengerNotification,
+    value: LemNotification,
     writable: true,
   });
 
-  MessengerNotification.prototype.close = () => {};
+  LemNotification.prototype.close = () => {};
 
-  Object.defineProperty(MessengerNotification, "requestPermission", {
+  Object.defineProperty(LemNotification, "requestPermission", {
     configurable: true,
     value: requestPermission,
     writable: true,
   });
 
-  Object.defineProperty(MessengerNotification, "permission", {
+  Object.defineProperty(LemNotification, "permission", {
     configurable: true,
     get: () => GRANTED_PERMISSION,
   });
 
   Object.defineProperty(window, "Notification", {
     configurable: true,
-    value: MessengerNotification,
+    value: LemNotification,
     writable: true,
   });
 };
 
-installMessengerNotificationBridge();
+installLemNotificationBridge();

@@ -6,10 +6,10 @@ use iced::{Color, Element, Size, Subscription, Task, Theme, theme, window};
 
 use super::webview;
 
-const APP_TITLE: &str = "Messenger";
+const APP_TITLE: &str = "Lem";
 const INITIAL_WINDOW_SIZE: Size = Size::new(420.0, 900.0);
-const LOADING_MESSAGE: &str = "Loading Messenger...";
-const ERROR_TITLE: &str = "Messenger could not open.";
+const LOADING_MESSAGE: &str = "Loading Lem...";
+const ERROR_TITLE: &str = "Lem could not open.";
 const ERROR_RECOVERY: &str =
     "Check that desktop webview prerequisites are installed and that Linux is using X11/XWayland.";
 #[cfg(target_os = "linux")]
@@ -22,7 +22,7 @@ enum WebviewStatus {
     Failed { message: String },
 }
 
-struct MessengerApp {
+struct LemApp {
     webview_status: WebviewStatus,
 }
 
@@ -36,24 +36,20 @@ enum Message {
     PlatformEventsRequested,
 }
 
-/// Runs the Messenger desktop application.
+/// Runs the Lem desktop application.
 pub fn run() -> iced::Result {
-    iced::application(
-        MessengerApp::default,
-        MessengerApp::update,
-        MessengerApp::view,
-    )
-    .title(MessengerApp::title)
-    .window_size(INITIAL_WINDOW_SIZE)
-    .centered()
-    .resizable(true)
-    .transparent(true)
-    .style(MessengerApp::style)
-    .subscription(MessengerApp::subscription)
-    .run()
+    iced::application(LemApp::default, LemApp::update, LemApp::view)
+        .title(LemApp::title)
+        .window_size(INITIAL_WINDOW_SIZE)
+        .centered()
+        .resizable(true)
+        .transparent(true)
+        .style(LemApp::style)
+        .subscription(LemApp::subscription)
+        .run()
 }
 
-impl Default for MessengerApp {
+impl Default for LemApp {
     fn default() -> Self {
         Self {
             webview_status: WebviewStatus::Pending,
@@ -61,7 +57,7 @@ impl Default for MessengerApp {
     }
 }
 
-impl MessengerApp {
+impl LemApp {
     fn update(&mut self, message: Message) -> Task<Message> {
         webview::pump_platform_events();
 
@@ -71,8 +67,7 @@ impl MessengerApp {
             }
             Message::WindowSizeReady(window_id, size) => {
                 window::run(window_id, move |native_window| {
-                    webview::attach_messenger_webview(native_window, size)
-                        .map_err(startup_error_message)
+                    webview::attach_lem_webview(native_window, size).map_err(startup_error_message)
                 })
                 .map(Message::WebviewAttached)
             }
@@ -85,7 +80,7 @@ impl MessengerApp {
                 Task::none()
             }
             Message::WindowResized(_window_id, size) => {
-                if let Err(error) = webview::resize_messenger_webview(size) {
+                if let Err(error) = webview::resize_lem_webview(size) {
                     self.webview_status = WebviewStatus::Failed {
                         message: startup_error_message(error),
                     };
@@ -153,29 +148,29 @@ fn platform_events_subscription() -> Subscription<Message> {
 #[cfg(test)]
 mod tests {
     use super::{
-        APP_TITLE, ERROR_RECOVERY, INITIAL_WINDOW_SIZE, LOADING_MESSAGE, MessengerApp, Theme,
+        APP_TITLE, ERROR_RECOVERY, INITIAL_WINDOW_SIZE, LOADING_MESSAGE, LemApp, Theme,
         WebviewStatus, startup_error_message,
     };
-    use crate::features::messenger_wrapper::services::webview::WebviewError;
+    use crate::features::lem_wrapper::services::webview::WebviewError;
 
     #[test]
-    fn app_defaults_match_messenger_shell() {
-        assert_eq!(APP_TITLE, "Messenger");
-        assert_eq!(LOADING_MESSAGE, "Loading Messenger...");
+    fn app_defaults_match_lem_shell() {
+        assert_eq!(APP_TITLE, "Lem");
+        assert_eq!(LOADING_MESSAGE, "Loading Lem...");
         assert_eq!(INITIAL_WINDOW_SIZE.width, 420.0);
         assert_eq!(INITIAL_WINDOW_SIZE.height, 900.0);
     }
 
     #[test]
     fn app_starts_with_pending_webview_status() {
-        let app = MessengerApp::default();
+        let app = LemApp::default();
 
         assert_eq!(app.webview_status, WebviewStatus::Pending);
     }
 
     #[test]
     fn app_ready_style_lets_webview_surface_show_through() {
-        let app = MessengerApp {
+        let app = LemApp {
             webview_status: WebviewStatus::Ready,
         };
         let style = app.style(&Theme::Dark);
@@ -185,7 +180,7 @@ mod tests {
 
     #[test]
     fn app_pending_style_keeps_visible_loading_background() {
-        let app = MessengerApp::default();
+        let app = LemApp::default();
         let style = app.style(&Theme::Dark);
 
         assert_ne!(style.background_color, iced::Color::TRANSPARENT);
