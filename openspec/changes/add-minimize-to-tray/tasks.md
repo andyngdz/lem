@@ -11,15 +11,15 @@
 
 ## 3. First-Time Background Notification
 
-- [ ] 3.1 Create `src/features/lem_wrapper/services/background_notice.rs` with a typed `BackgroundNoticeError`, a pure `marker_in(data_dir)` path helper, and `notify_running_in_background_once()` that shows the "still running in the background" notice via `notify-rust` only when the `directories` data-local marker file is absent, then records the marker; declare the module in `services/mod.rs`.
-- [ ] 3.2 Add a `#[cfg(test)]` unit test for `marker_in` asserting the deterministic marker path join.
-- [ ] 3.3 Call `notify_running_in_background_once()` (best-effort, logged on error) from the `CloseRequested` handler in `app.rs`.
+- [x] 3.1 Create `src/features/lem_wrapper/services/background_notice.rs` with a typed `BackgroundNoticeError`, a pure `marker_in(data_dir)` path helper, and `notify_running_in_background_once()` that shows the "still running in the background" notice via `notify-rust` only when the `directories` data-local marker file is absent, then records the marker; declare the module in `services/mod.rs`.
+- [x] 3.2 Add a `#[cfg(test)]` unit test for `marker_in` asserting the deterministic marker path join.
+- [x] 3.3 Call `notify_running_in_background_once()` (best-effort, logged on error) from the `CloseRequested` handler in `app.rs`.
 
 ## 4. System Tray Icon And Menu
 
-- [ ] 4.1 Create `src/features/lem_wrapper/services/tray/` with a thread-local tray handle, a typed `TrayError`, `decode_icon()` (embed `assets/lem.png` via crate-root-anchored `include_bytes!`, decode with `image`, downscale to 64×64 RGBA, build `tray_icon::Icon::from_rgba`), and `ensure_built()` that builds the tray once with an `Open Lem` / `Quit` menu; declare the module in `services/mod.rs`.
-- [ ] 4.2 Add a `#[cfg(test)]` unit test asserting `decode_icon()` returns `Ok` (also validates the bundled asset decodes).
-- [ ] 4.3 Build the tray once from the `WebviewAttached(Ok(()))` handler in `app.rs` (after GTK init on Linux), logging and continuing on error.
+- [x] 4.1 Create `src/features/lem_wrapper/services/tray/` with a thread-local tray handle, a typed `TrayError`, `decode_icon()` (embed `assets/lem.png` via crate-root-anchored `include_bytes!`, decode with `image`, downscale to 64×64 RGBA, build `tray_icon::Icon::from_rgba`), and `ensure_built()` that builds the tray once with an `Open Lem` / `Quit` menu; declare the module in `services/mod.rs`.
+- [x] 4.2 Add a `#[cfg(test)]` unit test asserting `decode_icon()` returns `Ok` (also validates the bundled asset decodes).
+- [x] 4.3 Build the tray once from the `WebviewAttached(Ok(()))` handler in `app.rs` (after GTK init on Linux), logging and continuing on error.
 
 ## 5. Tray Actions And Event Polling
 

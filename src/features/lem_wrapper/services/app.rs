@@ -77,6 +77,11 @@ impl LemApp {
             }
             Message::WebviewAttached(Ok(())) => {
                 self.webview_status = WebviewStatus::Ready;
+
+                if let Err(error) = super::tray::ensure_built() {
+                    tracing::warn!(error = %error, "failed to build the system tray");
+                }
+
                 Task::none()
             }
             Message::WebviewAttached(Err(message)) => {
