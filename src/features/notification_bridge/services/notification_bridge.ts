@@ -1,5 +1,15 @@
 const GRANTED_PERMISSION: NotificationPermission = "granted";
 const EMPTY_TEXT = "";
+const MESSENGER_APP_STYLE_ELEMENT_ID = "messenger-desktop-app-styles";
+const APP_STYLES_CSS = `
+*::-webkit-scrollbar {
+  display: none !important;
+}
+
+* {
+  scrollbar-width: none !important;
+}
+`;
 
 const isPostMessageCallback = (
   callback: unknown,
@@ -7,7 +17,47 @@ const isPostMessageCallback = (
   return callback instanceof Function;
 };
 
+const postBridgePayload = (payload: IBridgeNotificationPayload) => {
+  const bridgeIpc = window.ipc;
+
+  if (!bridgeIpc) {
+    return;
+  }
+
+  const postMessage = bridgeIpc.postMessage;
+
+  if (!isPostMessageCallback(postMessage)) {
+    return;
+  }
+
+  postMessage(JSON.stringify(payload));
+};
+
+const installAppStyles = () => {
+  if (document.getElementById(MESSENGER_APP_STYLE_ELEMENT_ID)) {
+    return;
+  }
+
+  const styleHost = document.head || document.documentElement || document.body;
+
+  if (!styleHost) {
+    return;
+  }
+
+  const styleElement = document.createElement("style");
+  styleElement.id = MESSENGER_APP_STYLE_ELEMENT_ID;
+  styleElement.textContent = APP_STYLES_CSS;
+  styleHost.appendChild(styleElement);
+};
+
+const scheduleAppStyles = () => {
+  installAppStyles();
+  document.addEventListener("DOMContentLoaded", installAppStyles);
+};
+
 const installMessengerNotificationBridge = () => {
+  scheduleAppStyles();
+
   if (window.__messengerNotificationBridgeInstalled) {
     return;
   }
@@ -37,19 +87,7 @@ const installMessengerNotificationBridge = () => {
   };
 
   const postNotification = (title: string, options: NotificationOptions) => {
-    const bridgeIpc = window.ipc;
-
-    if (!bridgeIpc) {
-      return;
-    }
-
-    const postMessage = bridgeIpc.postMessage;
-
-    if (!isPostMessageCallback(postMessage)) {
-      return;
-    }
-
-    postMessage(JSON.stringify(buildNotificationPayload(title, options)));
+    postBridgePayload(buildNotificationPayload(title, options));
   };
 
   const requestPermission = (callback?: NotificationPermissionCallback) => {

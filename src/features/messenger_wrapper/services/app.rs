@@ -2,12 +2,12 @@
 use std::time::Duration;
 
 use iced::widget::{center, column, text};
-use iced::{Element, Size, Subscription, Task, window};
+use iced::{Color, Element, Size, Subscription, Task, Theme, theme, window};
 
 use super::webview;
 
 const APP_TITLE: &str = "Messenger";
-const INITIAL_WINDOW_SIZE: Size = Size::new(1200.0, 800.0);
+const INITIAL_WINDOW_SIZE: Size = Size::new(420.0, 900.0);
 const LOADING_MESSAGE: &str = "Loading Messenger...";
 const ERROR_TITLE: &str = "Messenger could not open.";
 const ERROR_RECOVERY: &str =
@@ -32,6 +32,7 @@ enum Message {
     WindowSizeReady(window::Id, Size),
     WebviewAttached(Result<(), String>),
     WindowResized(window::Id, Size),
+    #[cfg(target_os = "linux")]
     PlatformEventsRequested,
 }
 
@@ -46,6 +47,8 @@ pub fn run() -> iced::Result {
     .window_size(INITIAL_WINDOW_SIZE)
     .centered()
     .resizable(true)
+    .transparent(true)
+    .style(MessengerApp::style)
     .subscription(MessengerApp::subscription)
     .run()
 }
@@ -90,6 +93,7 @@ impl MessengerApp {
 
                 Task::none()
             }
+            #[cfg(target_os = "linux")]
             Message::PlatformEventsRequested => Task::none(),
         }
     }
@@ -110,6 +114,16 @@ impl MessengerApp {
 
     fn title(&self) -> String {
         APP_TITLE.to_owned()
+    }
+
+    fn style(&self, theme: &Theme) -> theme::Style {
+        let mut style = theme::default(theme);
+
+        if self.webview_status == WebviewStatus::Ready {
+            style.background_color = Color::TRANSPARENT;
+        }
+
+        style
     }
 
     fn subscription(&self) -> Subscription<Message> {
@@ -139,7 +153,7 @@ fn platform_events_subscription() -> Subscription<Message> {
 #[cfg(test)]
 mod tests {
     use super::{
-        APP_TITLE, ERROR_RECOVERY, INITIAL_WINDOW_SIZE, LOADING_MESSAGE, MessengerApp,
+        APP_TITLE, ERROR_RECOVERY, INITIAL_WINDOW_SIZE, LOADING_MESSAGE, MessengerApp, Theme,
         WebviewStatus, startup_error_message,
     };
     use crate::features::messenger_wrapper::services::webview::WebviewError;
@@ -148,8 +162,8 @@ mod tests {
     fn app_defaults_match_messenger_shell() {
         assert_eq!(APP_TITLE, "Messenger");
         assert_eq!(LOADING_MESSAGE, "Loading Messenger...");
-        assert_eq!(INITIAL_WINDOW_SIZE.width, 1200.0);
-        assert_eq!(INITIAL_WINDOW_SIZE.height, 800.0);
+        assert_eq!(INITIAL_WINDOW_SIZE.width, 420.0);
+        assert_eq!(INITIAL_WINDOW_SIZE.height, 900.0);
     }
 
     #[test]
@@ -157,6 +171,24 @@ mod tests {
         let app = MessengerApp::default();
 
         assert_eq!(app.webview_status, WebviewStatus::Pending);
+    }
+
+    #[test]
+    fn app_ready_style_lets_webview_surface_show_through() {
+        let app = MessengerApp {
+            webview_status: WebviewStatus::Ready,
+        };
+        let style = app.style(&Theme::Dark);
+
+        assert_eq!(style.background_color, iced::Color::TRANSPARENT);
+    }
+
+    #[test]
+    fn app_pending_style_keeps_visible_loading_background() {
+        let app = MessengerApp::default();
+        let style = app.style(&Theme::Dark);
+
+        assert_ne!(style.background_color, iced::Color::TRANSPARENT);
     }
 
     #[test]

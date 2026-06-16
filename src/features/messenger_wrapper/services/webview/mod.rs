@@ -101,14 +101,27 @@ fn create_webview_runtime(
 ) -> Result<WebviewRuntime, WebviewError> {
     let mut context = profile::create_web_context()?;
     let parent_window = IcedWindowReference { window };
-    let webview = WebViewBuilder::new_with_web_context(&mut context)
+    let builder = WebViewBuilder::new_with_web_context(&mut context)
         .with_url(MESSENGER_URL)
         .with_bounds(bounds::webview_bounds(size))
-        .with_initialization_script(ipc::NOTIFICATION_BRIDGE_SCRIPT)
+        .with_initialization_script(ipc::initialization_script())
         .with_ipc_handler(ipc::handle_request)
-        .with_clipboard(true)
+        .with_clipboard(true);
+    #[cfg(target_os = "windows")]
+    let webview = builder
+        .build(&parent_window)
+        .map_err(WebviewError::Create)?;
+    #[cfg(not(target_os = "windows"))]
+    let webview = builder
         .build_as_child(&parent_window)
         .map_err(WebviewError::Create)?;
+
+    // Re-assert the cropped bounds after construction. The WebView2 controller
+    // does not reliably honor the builder bounds for its first paint, which
+    // briefly shows the Facebook top bar before the crop takes effect.
+    webview
+        .set_bounds(bounds::webview_bounds(size))
+        .map_err(WebviewError::Resize)?;
 
     Ok(WebviewRuntime {
         webview,
