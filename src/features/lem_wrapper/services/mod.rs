@@ -1,4 +1,5 @@
 mod app;
+mod background_notice;
 mod notifications;
 mod webview;
 

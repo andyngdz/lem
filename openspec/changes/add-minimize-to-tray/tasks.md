@@ -1,12 +1,12 @@
 ## 1. Dependencies And Icon Asset
 
-- [ ] 1.1 Add `tray-icon` (`cargo add tray-icon`) and `image` (`cargo add image --no-default-features --features png`) to `Cargo.toml`, and confirm the bundled `assets/lem.png` (512×512 RGBA PNG) is present.
-- [ ] 1.2 Run `cargo check --workspace --all-targets --all-features` and confirm it passes with the new dependencies resolved.
+- [x] 1.1 Add `tray-icon` (`cargo add tray-icon`) and `image` (`cargo add image --no-default-features --features png`) to `Cargo.toml`, and confirm the bundled `assets/lem.png` (512×512 RGBA PNG) is present.
+- [x] 1.2 Run `cargo check --workspace --all-targets --all-features` and confirm it passes with the new dependencies resolved.
 
 ## 2. Close To Background
 
-- [ ] 2.1 In `src/features/lem_wrapper/services/app.rs`, track the main `window::Id` on `LemApp` (default `None`), set from the `WindowOpened` handler.
-- [ ] 2.2 Add a payload-less `CloseRequested` message and a `window::close_requests()` subscription, and handle it by hiding the tracked window via `window::set_mode(window_id, window::Mode::Hidden)` (read from `self.window_id`) instead of closing the window.
+- [x] 2.1 In `src/features/lem_wrapper/services/app.rs`, track the main `window::Id` on `LemApp` (default `None`), set from the `WindowOpened` handler.
+- [x] 2.2 Add a payload-less `CloseRequested` message and a `window::close_requests()` subscription, and handle it by hiding the tracked window via `window::set_mode(window_id, window::Mode::Hidden)` (read from `self.window_id`) instead of closing the window.
 - [ ] 2.3 Manually verify (`cargo run`, activate the window close control) that the window hides and the process keeps running instead of exiting; if the iced runtime force-exits on close, stop and flag the close-interception assumption before continuing.
 
 ## 3. First-Time Background Notification

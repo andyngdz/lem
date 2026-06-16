@@ -97,6 +97,10 @@ impl LemApp {
                     return Task::none();
                 };
 
+                if let Err(error) = super::background_notice::notify_running_in_background_once() {
+                    tracing::warn!(error = %error, "failed to show background notice");
+                }
+
                 window::set_mode(window_id, window::Mode::Hidden)
             }
             #[cfg(target_os = "linux")]
