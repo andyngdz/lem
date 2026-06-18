@@ -19,7 +19,8 @@ pub(super) fn create_web_context() -> Result<WebContext, WebviewError> {
     Ok(WebContext::new(Some(profile_directory)))
 }
 
-fn lem_profile_directory() -> Result<PathBuf, WebviewError> {
+/// Returns the persistent webview profile directory inside the Lem app data directory.
+pub(super) fn lem_profile_directory() -> Result<PathBuf, WebviewError> {
     let Some(project_dirs) = ProjectDirs::from("com", "AndyDNguyen", "Lem") else {
         return Err(WebviewError::AppDataDirectoryUnavailable);
     };

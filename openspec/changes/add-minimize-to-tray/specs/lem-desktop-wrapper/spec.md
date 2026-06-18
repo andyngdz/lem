@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
 ### Requirement: System tray presence
-The system SHALL display a system-tray icon, using the bundled application icon, for the entire time the app process is running, and the icon SHALL expose a menu with an `Open Lem` action and a `Quit` action.
+The system SHALL display a system-tray icon, using the bundled application icon, after the user first closes Lem into the background, and the icon SHALL expose a menu with an `Open Lem` action and a `Quit` action.
 
-#### Scenario: Tray icon appears at launch
-- **WHEN** the app starts and the embedded webview is attached
+#### Scenario: Tray icon appears after closing to background
+- **WHEN** the user activates the window close control
 - **THEN** a tray icon using the bundled application icon is shown in the system tray/notification area
 - **AND** the icon remains present while the app process runs
 
