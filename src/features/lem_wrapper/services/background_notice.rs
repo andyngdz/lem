@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use notify_rust::Notification;
 use thiserror::Error;
 
-use super::{constants::APP_ID, webview};
+use super::{constants::native_notification_app_id, webview};
 
 const APP_NAME: &str = "Lem";
 const NOTICE_SUMMARY: &str = "Lem is still running in the background";
@@ -51,11 +51,14 @@ pub(crate) fn notify_running_in_background_once() -> Result<(), BackgroundNotice
 fn build_background_notice() -> Notification {
     let mut notification = Notification::new();
     notification
-        .app_id(APP_ID)
         .appname(APP_NAME)
         .summary(NOTICE_SUMMARY)
         .body(NOTICE_BODY)
         .timeout(6000);
+
+    if let Some(app_id) = native_notification_app_id() {
+        notification.app_id(app_id);
+    }
 
     notification
 }
