@@ -112,11 +112,6 @@ fn create_webview_runtime(
         .with_initialization_script(ipc::initialization_script())
         .with_ipc_handler(ipc::handle_request)
         .with_clipboard(true);
-    #[cfg(target_os = "windows")]
-    let webview = builder
-        .build(&parent_window)
-        .map_err(WebviewError::Create)?;
-    #[cfg(not(target_os = "windows"))]
     let webview = builder
         .build_as_child(&parent_window)
         .map_err(WebviewError::Create)?;
