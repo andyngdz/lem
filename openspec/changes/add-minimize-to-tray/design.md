@@ -8,7 +8,7 @@ Lem is an iced 0.14 desktop shell that embeds a wry webview of Facebook Messages
 
 - Keep the process running when the window is closed, with the embedded session and notification forwarding still active.
 - Show a persistent cross-platform tray icon with `Open Lem` and `Quit` actions after the user first closes Lem into the background.
-- Tell the user, once, that the app is still running in the background when they first close it.
+- Tell the user once per installation/app-data directory that the app is still running in the background when they first close it to the tray.
 - Let the user restore the window from the tray and fully exit only on explicit `Quit`.
 
 **Non-Goals:**
@@ -28,8 +28,8 @@ Lem is an iced 0.14 desktop shell that embeds a wry webview of Facebook Messages
 3. **Poll tray and menu events on a cross-platform tick.** Replace the Linux-only pump tick with an all-platform `Tick` (16ms on Linux to preserve the GTK pump cadence, 100ms elsewhere) that drains `MenuEvent` and `TrayIconEvent` receivers and maps them to restore/quit tasks.
    - Alternative considered: an iced stream/recipe subscription wrapping the tray channels. Rejected as more machinery than draining the channels on the tick the app already needs.
 
-4. **First-time background notice via `notify-rust`, gated by a marker file.** Reuse the existing `notify-rust` dependency to show "Lem is still running in the background" and record a marker file in `directories` `data_local_dir()` so the notice fires only on the first hide, persisting across restarts.
-   - Alternative considered: a persisted config struct. Rejected as overkill for a single boolean.
+4. **First-time background notice via `notify-rust`, gated by a marker file.** Reuse the existing `notify-rust` dependency to show "Lem is still running in the background" and record a marker file in the `dev.andyng.lem` `directories` `data_local_dir()` so the notice fires only on the first successful close-to-tray notification, persisting across restarts. Native notifications use the same `dev.andyng.lem` app id.
+   - Alternative considered: an in-memory per-run flag. Rejected because the user does not want the notice to reappear after restarting Lem.
 
 5. **Bundle and decode the tray icon from `assets/lem.png`.** Embed the icon with `include_bytes!` anchored to the crate root, decode it to RGBA with the `image` crate (`png` feature only), downscale to 64×64 for crisp cross-platform rendering, and build `tray_icon::Icon::from_rgba`.
    - Alternative considered: `tray_icon::Icon::from_path`. Rejected because it depends on `tray-icon` feature flags and a runtime file path; embedding is deterministic.
@@ -42,4 +42,4 @@ Lem is an iced 0.14 desktop shell that embeds a wry webview of Facebook Messages
 - Linux tray rendering depends on an AppIndicator/StatusNotifier provider being installed, and under GNOME on an extension. If tray creation fails on close, Lem logs the failure and keeps the main window visible instead of hiding it without a restore path.
 - On macOS, left-clicking the tray icon typically opens the menu rather than toggling the window, so `Open Lem` is the reliable restore path.
 - The cross-platform 16ms/100ms tick adds a small constant CPU cost on non-Linux platforms that previously ran purely event-driven; accepted as negligible for a desktop chat app.
-- The marker file makes the background notice a once-ever event per data directory; deleting app data resets it. Accepted as standard behavior.
+- Desktop notification visibility can still be affected by OS-level focus/do-not-disturb settings; the marker is written only after the notification API call succeeds, and notification API failures are logged without blocking close-to-tray.

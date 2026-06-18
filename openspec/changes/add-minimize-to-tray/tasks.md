@@ -12,7 +12,7 @@
 ## 3. First-Time Background Notification
 
 - [x] 3.1 Create `src/features/lem_wrapper/services/background_notice.rs` with a typed `BackgroundNoticeError`, a pure `marker_in(data_dir)` path helper, and `notify_running_in_background_once()` that shows the "still running in the background" notice via `notify-rust` only when the `directories` data-local marker file is absent, then records the marker; declare the module in `services/mod.rs`.
-- [x] 3.2 Add a `#[cfg(test)]` unit test for `marker_in` asserting the deterministic marker path join.
+- [x] 3.2 Add `#[cfg(test)]` unit tests asserting the notification builder sets the expected visible fields and `marker_in` uses the deterministic marker path.
 - [x] 3.3 Call `notify_running_in_background_once()` (best-effort, logged on error) from the `CloseRequested` handler in `app.rs`.
 
 ## 4. System Tray Icon And Menu
@@ -33,4 +33,4 @@
 - [x] 6.1 Run `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`, and `cargo test --workspace --all-features`; confirm all pass.
 - [x] 6.2 Run `hardgate rust --scope src` and confirm it passes.
 - [x] 6.3 Run `openspec validate add-minimize-to-tray --strict` and confirm it passes.
-- [ ] 6.4 Manual desktop launch (outside WSL2): no tray icon appears at startup; closing creates the tray icon, hides the window, and shows the background notice exactly once; `Open Lem` restores and focuses; `Quit` exits; the notice does not repeat on later hides.
+- [ ] 6.4 Manual desktop launch (outside WSL2): no tray icon appears at startup; first close creates the tray icon, hides the window, and shows the background notice; `Open Lem` restores and focuses; closing to tray again or restarting Lem later does not show another notice; `Quit` exits.

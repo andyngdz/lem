@@ -5,14 +5,14 @@ use std::path::{Path, PathBuf};
 use notify_rust::Notification;
 use thiserror::Error;
 
-use super::webview;
+use super::{constants::APP_ID, webview};
 
 const APP_NAME: &str = "Lem";
 const NOTICE_SUMMARY: &str = "Lem is still running in the background";
 const NOTICE_BODY: &str = "Use the tray icon to reopen or quit Lem.";
 const MARKER_FILE_NAME: &str = "background-notice-shown";
 
-/// Errors returned when the first-run background notice cannot be processed.
+/// Errors returned when the background notice cannot be shown.
 #[derive(Debug, Error)]
 pub(crate) enum BackgroundNoticeError {
     #[error("failed to resolve Lem app data directory")]
@@ -44,22 +44,24 @@ pub(crate) fn notify_running_in_background_once() -> Result<(), BackgroundNotice
         return Ok(());
     }
 
-    show_background_notice()?;
+    build_background_notice().show()?;
     record_marker(&marker_path)
+}
+
+fn build_background_notice() -> Notification {
+    let mut notification = Notification::new();
+    notification
+        .app_id(APP_ID)
+        .appname(APP_NAME)
+        .summary(NOTICE_SUMMARY)
+        .body(NOTICE_BODY)
+        .timeout(6000);
+
+    notification
 }
 
 fn marker_in(data_directory: &Path) -> PathBuf {
     data_directory.join(MARKER_FILE_NAME)
-}
-
-fn show_background_notice() -> Result<(), BackgroundNoticeError> {
-    Notification::new()
-        .appname(APP_NAME)
-        .summary(NOTICE_SUMMARY)
-        .body(NOTICE_BODY)
-        .show()?;
-
-    Ok(())
 }
 
 fn record_marker(marker_path: &Path) -> Result<(), BackgroundNoticeError> {
@@ -79,18 +81,4 @@ fn record_marker(marker_path: &Path) -> Result<(), BackgroundNoticeError> {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::path::Path;
-
-    use super::{MARKER_FILE_NAME, marker_in};
-
-    #[test]
-    fn marker_uses_stable_data_directory_child() {
-        let marker_path = marker_in(Path::new("/tmp/lem-data"));
-
-        assert_eq!(
-            marker_path,
-            Path::new("/tmp/lem-data").join(MARKER_FILE_NAME)
-        );
-    }
-}
+mod tests;

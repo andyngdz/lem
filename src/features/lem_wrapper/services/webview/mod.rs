@@ -97,12 +97,7 @@ pub(crate) fn pump_platform_events() {
 
 /// Returns the local app data directory used by Lem services.
 pub(crate) fn app_data_directory() -> Result<PathBuf, WebviewError> {
-    let profile_directory = profile::lem_profile_directory()?;
-    let Some(data_directory) = profile_directory.parent() else {
-        return Err(WebviewError::AppDataDirectoryUnavailable);
-    };
-
-    Ok(data_directory.to_path_buf())
+    profile::lem_app_data_directory()
 }
 
 fn create_webview_runtime(
