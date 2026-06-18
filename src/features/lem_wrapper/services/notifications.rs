@@ -1,5 +1,5 @@
 use super::super::domain::NotificationIpc;
-use super::constants::APP_ID;
+use super::constants::native_notification_app_id;
 use notify_rust::Notification;
 use thiserror::Error;
 
@@ -53,9 +53,12 @@ pub(crate) fn show_native_notification(
 fn build_notification(notification: &NativeNotification) -> Notification {
     let mut native_notification = Notification::new();
     native_notification
-        .app_id(APP_ID)
         .appname(notification.app_name())
         .summary(notification.summary());
+
+    if let Some(app_id) = native_notification_app_id() {
+        native_notification.app_id(app_id);
+    }
 
     if let Some(body) = notification.body() {
         native_notification.body(body);
@@ -67,12 +70,7 @@ fn build_notification(notification: &NativeNotification) -> Notification {
 #[cfg(test)]
 mod tests {
     use super::super::super::domain::NotificationIpc;
-    use super::{APP_ID, APP_NAME, NativeNotification, build_notification};
-
-    #[test]
-    fn native_notification_uses_declared_app_id() {
-        assert_eq!(APP_ID, "dev.andyng.lem");
-    }
+    use super::{APP_NAME, NativeNotification, build_notification};
 
     #[test]
     fn maps_ipc_notification_to_native_fields() {

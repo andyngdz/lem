@@ -84,7 +84,6 @@ const installLemNotificationBridge = () => {
         value: true,
         writable: false,
     });
-    const OriginalNotification = window.Notification;
     const LemNotification = function LemNotification(title, options = {}) {
         const notificationTitle = textValue(title);
         postNotification(notificationTitle, options);
@@ -96,9 +95,6 @@ const installLemNotificationBridge = () => {
         this.requireInteraction = Boolean(options.requireInteraction);
         this.silent = Boolean(options.silent);
     };
-    if (OriginalNotification) {
-        LemNotification.prototype = Object.create(OriginalNotification.prototype);
-    }
     Object.defineProperty(LemNotification.prototype, "constructor", {
         configurable: true,
         value: LemNotification,
