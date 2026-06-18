@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use directories::ProjectDirs;
 use wry::WebContext;
 
+use super::super::constants::{APP_APPLICATION, APP_ORGANIZATION, APP_QUALIFIER};
 use super::WebviewError;
 
 const PROFILE_DIRECTORY_NAME: &str = "webview-profile";
@@ -19,12 +20,18 @@ pub(super) fn create_web_context() -> Result<WebContext, WebviewError> {
     Ok(WebContext::new(Some(profile_directory)))
 }
 
-fn lem_profile_directory() -> Result<PathBuf, WebviewError> {
-    let Some(project_dirs) = ProjectDirs::from("com", "AndyDNguyen", "Lem") else {
+/// Returns the local app data directory used by Lem services.
+pub(super) fn lem_app_data_directory() -> Result<PathBuf, WebviewError> {
+    let Some(project_dirs) = ProjectDirs::from(APP_QUALIFIER, APP_ORGANIZATION, APP_APPLICATION)
+    else {
         return Err(WebviewError::AppDataDirectoryUnavailable);
     };
 
-    Ok(profile_directory(project_dirs.data_local_dir()))
+    Ok(project_dirs.data_local_dir().to_path_buf())
+}
+
+fn lem_profile_directory() -> Result<PathBuf, WebviewError> {
+    Ok(profile_directory(&lem_app_data_directory()?))
 }
 
 fn profile_directory(app_data_directory: &Path) -> PathBuf {

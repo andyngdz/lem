@@ -1,10 +1,9 @@
-#[cfg(target_os = "linux")]
 use std::time::Duration;
 
 use iced::widget::{center, column, text};
 use iced::{Color, Element, Size, Subscription, Task, Theme, theme, window};
 
-use super::webview;
+use super::{background_notice, tray, webview};
 
 const APP_TITLE: &str = "Lem";
 const INITIAL_WINDOW_SIZE: Size = Size::new(420.0, 900.0);
@@ -14,7 +13,9 @@ const ERROR_TITLE: &str = "Lem could not open.";
 const ERROR_RECOVERY: &str =
     "Check that desktop webview prerequisites are installed and that Linux is using X11/XWayland.";
 #[cfg(target_os = "linux")]
-const GTK_EVENT_PUMP_INTERVAL: Duration = Duration::from_millis(16);
+const TRAY_EVENT_POLL_INTERVAL: Duration = Duration::from_millis(16);
+#[cfg(not(target_os = "linux"))]
+const TRAY_EVENT_POLL_INTERVAL: Duration = Duration::from_millis(100);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum WebviewStatus {
@@ -25,6 +26,7 @@ enum WebviewStatus {
 
 struct LemApp {
     webview_status: WebviewStatus,
+    main_window_id: Option<window::Id>,
 }
 
 #[derive(Debug, Clone)]
@@ -33,8 +35,8 @@ enum Message {
     WindowSizeReady(window::Id, Size),
     WebviewAttached(Result<(), String>),
     WindowResized(window::Id, Size),
-    #[cfg(target_os = "linux")]
-    PlatformEventsRequested,
+    CloseRequested(window::Id),
+    Tick,
 }
 
 /// Runs the Lem desktop application.
@@ -51,6 +53,7 @@ impl Default for LemApp {
     fn default() -> Self {
         Self {
             webview_status: WebviewStatus::Pending,
+            main_window_id: None,
         }
     }
 }
@@ -61,6 +64,7 @@ impl LemApp {
 
         match message {
             Message::WindowOpened(window_id) => {
+                self.main_window_id = Some(window_id);
                 window::size(window_id).map(move |size| Message::WindowSizeReady(window_id, size))
             }
             Message::WindowSizeReady(window_id, size) => {
@@ -86,8 +90,8 @@ impl LemApp {
 
                 Task::none()
             }
-            #[cfg(target_os = "linux")]
-            Message::PlatformEventsRequested => Task::none(),
+            Message::CloseRequested(window_id) => self.hide_window(window_id),
+            Message::Tick => self.apply_tray_actions(),
         }
     }
 
@@ -122,10 +126,46 @@ impl LemApp {
     fn subscription(&self) -> Subscription<Message> {
         Subscription::batch([
             window::open_events().map(Message::WindowOpened),
+            window::close_requests().map(Message::CloseRequested),
             window::resize_events()
                 .map(|(window_id, size)| Message::WindowResized(window_id, size)),
-            platform_events_subscription(),
+            tray_events_subscription(),
         ])
+    }
+
+    fn hide_window(&mut self, window_id: window::Id) -> Task<Message> {
+        self.main_window_id = Some(window_id);
+        if let Err(error) = tray::ensure_built() {
+            tracing::warn!(%error, "failed to build Lem tray icon");
+            return Task::none();
+        }
+
+        if let Err(error) = background_notice::notify_running_in_background_once() {
+            tracing::warn!(%error, "failed to show Lem background notice");
+        }
+
+        window::set_mode(window_id, window::Mode::Hidden)
+    }
+
+    fn apply_tray_actions(&self) -> Task<Message> {
+        let Some(window_id) = self.main_window_id else {
+            return Task::none();
+        };
+
+        Task::batch(
+            tray::poll_actions()
+                .into_iter()
+                .map(|tray_action| tray_action_task(window_id, tray_action)),
+        )
+    }
+}
+
+fn tray_action_task(window_id: window::Id, tray_action: tray::TrayAction) -> Task<Message> {
+    match tray_action {
+        tray::TrayAction::Open => {
+            window::set_mode(window_id, window::Mode::Windowed).chain(window::gain_focus(window_id))
+        }
+        tray::TrayAction::Quit => window::close(window_id),
     }
 }
 
@@ -139,91 +179,25 @@ fn lem_window_settings() -> window::Settings {
         position: window::Position::Centered,
         resizable: true,
         transparent: true,
-        icon: Some(lem_window_icon()),
+        icon: lem_window_icon(),
+        exit_on_close_request: false,
         ..window::Settings::default()
     }
 }
 
-fn lem_window_icon() -> window::Icon {
-    let icon = image::load_from_memory_with_format(LEM_ICON_PNG, image::ImageFormat::Png)
-        .expect("bundled Lem app icon should decode")
-        .into_rgba8();
+fn lem_window_icon() -> Option<window::Icon> {
+    let Ok(icon) = image::load_from_memory_with_format(LEM_ICON_PNG, image::ImageFormat::Png)
+    else {
+        return None;
+    };
+    let icon = icon.into_rgba8();
 
-    window::icon::from_rgba(icon.to_vec(), icon.width(), icon.height())
-        .expect("bundled Lem app icon should be valid RGBA")
+    window::icon::from_rgba(icon.to_vec(), icon.width(), icon.height()).ok()
 }
 
-#[cfg(target_os = "linux")]
-fn platform_events_subscription() -> Subscription<Message> {
-    iced::time::every(GTK_EVENT_PUMP_INTERVAL).map(|_| Message::PlatformEventsRequested)
-}
-
-#[cfg(not(target_os = "linux"))]
-fn platform_events_subscription() -> Subscription<Message> {
-    Subscription::none()
+fn tray_events_subscription() -> Subscription<Message> {
+    iced::time::every(TRAY_EVENT_POLL_INTERVAL).map(|_| Message::Tick)
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{
-        APP_TITLE, ERROR_RECOVERY, INITIAL_WINDOW_SIZE, LOADING_MESSAGE, LemApp, Theme,
-        WebviewStatus, lem_window_icon, lem_window_settings, startup_error_message,
-    };
-    use crate::features::lem_wrapper::services::webview::WebviewError;
-
-    #[test]
-    fn app_defaults_match_lem_shell() {
-        assert_eq!(APP_TITLE, "Lem");
-        assert_eq!(LOADING_MESSAGE, "Loading Lem...");
-        assert_eq!(INITIAL_WINDOW_SIZE.width, 420.0);
-        assert_eq!(INITIAL_WINDOW_SIZE.height, 900.0);
-    }
-
-    #[test]
-    fn app_window_uses_bundled_icon() {
-        let settings = lem_window_settings();
-
-        assert!(settings.icon.is_some());
-    }
-
-    #[test]
-    fn bundled_icon_decodes() {
-        let (_rgba, size) = lem_window_icon().into_raw();
-
-        assert_eq!(size.width, 512);
-        assert_eq!(size.height, 512);
-    }
-
-    #[test]
-    fn app_starts_with_pending_webview_status() {
-        let app = LemApp::default();
-
-        assert_eq!(app.webview_status, WebviewStatus::Pending);
-    }
-
-    #[test]
-    fn app_ready_style_lets_webview_surface_show_through() {
-        let app = LemApp {
-            webview_status: WebviewStatus::Ready,
-        };
-        let style = app.style(&Theme::Dark);
-
-        assert_eq!(style.background_color, iced::Color::TRANSPARENT);
-    }
-
-    #[test]
-    fn app_pending_style_keeps_visible_loading_background() {
-        let app = LemApp::default();
-        let style = app.style(&Theme::Dark);
-
-        assert_ne!(style.background_color, iced::Color::TRANSPARENT);
-    }
-
-    #[test]
-    fn startup_error_message_includes_recovery_action() {
-        let message = startup_error_message(WebviewError::AppDataDirectoryUnavailable);
-
-        assert!(message.contains("app data directory"));
-        assert!(message.contains(ERROR_RECOVERY));
-    }
-}
+mod tests;

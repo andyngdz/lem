@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
 ### Requirement: System tray presence
-The system SHALL display a system-tray icon, using the bundled application icon, for the entire time the app process is running, and the icon SHALL expose a menu with an `Open Lem` action and a `Quit` action.
+The system SHALL display a system-tray icon, using the bundled application icon, after the user first closes Lem into the background, and the icon SHALL expose a menu with an `Open Lem` action and a `Quit` action.
 
-#### Scenario: Tray icon appears at launch
-- **WHEN** the app starts and the embedded webview is attached
+#### Scenario: Tray icon appears after closing to background
+- **WHEN** the user activates the window close control
 - **THEN** a tray icon using the bundled application icon is shown in the system tray/notification area
 - **AND** the icon remains present while the app process runs
 
@@ -13,7 +13,7 @@ The system SHALL display a system-tray icon, using the bundled application icon,
 - **THEN** the menu shows an `Open Lem` action and a `Quit` action
 
 ### Requirement: Close to background
-The system SHALL treat the window close control as a request to hide the window and keep the process running, rather than exiting, while the tray icon remains active. The system SHALL show a native operating-system notification stating the app is still running in the background only the first time the window is hidden, and SHALL stay silent on subsequent hides.
+The system SHALL treat the window close control as a request to hide the window and keep the process running, rather than exiting, while the tray icon remains active. The system SHALL show a native operating-system notification stating the app is still running in the background the first time the window is closed into the background for the `dev.andyng.lem` app data directory, and SHALL stay silent on later close-to-background requests across future app launches.
 
 #### Scenario: Close hides instead of quitting
 - **WHEN** the user activates the window close control
@@ -21,10 +21,14 @@ The system SHALL treat the window close control as a request to hide the window 
 - **AND** the app process keeps running with the tray icon still present
 - **AND** notification forwarding from the embedded page continues while the window is hidden
 
-#### Scenario: Background notice is shown only the first time
-- **WHEN** the user hides the window for the first time on this installation
+#### Scenario: Background notice is shown only on first close to background
+- **WHEN** the user activates the window close control and the background notice has not been shown for the current app data directory
 - **THEN** the operating system displays a notification stating that Lem is still running in the background
-- **AND** hiding the window again does not display the notification a second time
+
+#### Scenario: Background notice is not repeated after it has been recorded
+- **GIVEN** the background notice has already been shown and recorded for the current app data directory
+- **WHEN** the user starts Lem and activates the window close control
+- **THEN** no additional background-running notification is displayed
 
 ### Requirement: Restore from tray
 The system SHALL show and focus the window when the user selects the tray `Open Lem` action, whether the window is currently hidden or already visible.
