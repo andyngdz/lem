@@ -8,6 +8,7 @@ use super::webview;
 
 const APP_TITLE: &str = "Lem";
 const INITIAL_WINDOW_SIZE: Size = Size::new(420.0, 900.0);
+const LEM_ICON_PNG: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/lem.png"));
 const LOADING_MESSAGE: &str = "Loading Lem...";
 const ERROR_TITLE: &str = "Lem could not open.";
 const ERROR_RECOVERY: &str =
@@ -40,10 +41,7 @@ enum Message {
 pub fn run() -> iced::Result {
     iced::application(LemApp::default, LemApp::update, LemApp::view)
         .title(LemApp::title)
-        .window_size(INITIAL_WINDOW_SIZE)
-        .centered()
-        .resizable(true)
-        .transparent(true)
+        .window(lem_window_settings())
         .style(LemApp::style)
         .subscription(LemApp::subscription)
         .run()
@@ -135,6 +133,26 @@ fn startup_error_message(error: webview::WebviewError) -> String {
     format!("{error}\n{ERROR_RECOVERY}")
 }
 
+fn lem_window_settings() -> window::Settings {
+    window::Settings {
+        size: INITIAL_WINDOW_SIZE,
+        position: window::Position::Centered,
+        resizable: true,
+        transparent: true,
+        icon: Some(lem_window_icon()),
+        ..window::Settings::default()
+    }
+}
+
+fn lem_window_icon() -> window::Icon {
+    let icon = image::load_from_memory_with_format(LEM_ICON_PNG, image::ImageFormat::Png)
+        .expect("bundled Lem app icon should decode")
+        .into_rgba8();
+
+    window::icon::from_rgba(icon.to_vec(), icon.width(), icon.height())
+        .expect("bundled Lem app icon should be valid RGBA")
+}
+
 #[cfg(target_os = "linux")]
 fn platform_events_subscription() -> Subscription<Message> {
     iced::time::every(GTK_EVENT_PUMP_INTERVAL).map(|_| Message::PlatformEventsRequested)
@@ -149,7 +167,7 @@ fn platform_events_subscription() -> Subscription<Message> {
 mod tests {
     use super::{
         APP_TITLE, ERROR_RECOVERY, INITIAL_WINDOW_SIZE, LOADING_MESSAGE, LemApp, Theme,
-        WebviewStatus, startup_error_message,
+        WebviewStatus, lem_window_icon, lem_window_settings, startup_error_message,
     };
     use crate::features::lem_wrapper::services::webview::WebviewError;
 
@@ -159,6 +177,21 @@ mod tests {
         assert_eq!(LOADING_MESSAGE, "Loading Lem...");
         assert_eq!(INITIAL_WINDOW_SIZE.width, 420.0);
         assert_eq!(INITIAL_WINDOW_SIZE.height, 900.0);
+    }
+
+    #[test]
+    fn app_window_uses_bundled_icon() {
+        let settings = lem_window_settings();
+
+        assert!(settings.icon.is_some());
+    }
+
+    #[test]
+    fn bundled_icon_decodes() {
+        let (_rgba, size) = lem_window_icon().into_raw();
+
+        assert_eq!(size.width, 512);
+        assert_eq!(size.height, 512);
     }
 
     #[test]
