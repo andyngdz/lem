@@ -105,6 +105,6 @@ Add a root `README.md` that explains:
   validation after the workflow lands on the default branch.
 - Run `npm run check:bridge`.
 - Run `cargo check --workspace --all-targets --all-features`.
-- Run `openspec validate add-release-workflow-docs --strict`.
+- Run `openspec validate add-release-workflow-docs --type change --strict`.
 - After implementation, tag-triggered publishing must be manually verified on a
   test tag before calling the release process production-ready.
