@@ -5,10 +5,10 @@
 
 ## 2. Release Workflow
 
-- [ ] Add `.github/workflows/release.yml` triggered by pushed `v*` tags.
-- [ ] Add a version guard that fails the workflow when the pushed tag does not match the `Cargo.toml` package version.
-- [ ] Configure Windows, macOS, and Linux jobs to install Rust, Node, and `cargo-packager`, run the bridge build/check step, package Lem, and upload generated artifacts to the GitHub Release for the tag.
-- [ ] Document future signing extension points without requiring signing secrets in the initial workflow.
+- [x] Add `.github/workflows/release.yml` triggered by pushed `v*` tags.
+- [x] Add a version guard that fails the workflow when the pushed tag does not match the `Cargo.toml` package version.
+- [x] Configure Windows, macOS, and Linux jobs to install Rust, Node, and `cargo-packager`, run the bridge build/check step, package Lem, and upload generated artifacts to the GitHub Release for the tag.
+- [x] Document future signing extension points without requiring signing secrets in the initial workflow.
 
 ## 3. README
 
