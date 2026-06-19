@@ -12,9 +12,9 @@
 
 ## 3. README
 
-- [ ] Add a root `README.md` describing Lem as a small desktop wrapper for Facebook Messages.
-- [ ] State clearly that Lem is not official Facebook or Meta software and is not affiliated with, endorsed by, or supported by Facebook/Meta.
-- [ ] Document contributor build/check commands, release tag usage, platform artifact selection, unsigned-package warnings, and the planned follow-up scope for auto-update and start-on-login.
+- [x] Add a root `README.md` describing Lem as a small desktop wrapper for Facebook Messages.
+- [x] State clearly that Lem is not official Facebook or Meta software and is not affiliated with, endorsed by, or supported by Facebook/Meta.
+- [x] Document contributor build/check commands, release tag usage, platform artifact selection, unsigned-package warnings, and the planned follow-up scope for auto-update and start-on-login.
 
 ## 4. Verification
 
