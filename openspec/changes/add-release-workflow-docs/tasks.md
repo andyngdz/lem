@@ -18,8 +18,8 @@
 
 ## 4. Verification
 
-- [ ] Review the release workflow YAML for syntax and runner assumptions.
-- [ ] Run `npm run check:bridge`.
-- [ ] Run `cargo check --workspace --all-targets --all-features`.
-- [ ] Run `openspec validate add-release-workflow-docs --strict`.
+- [x] Review the release workflow YAML for syntax and runner assumptions.
+- [x] Run `npm run check:bridge`.
+- [x] Run `cargo check --workspace --all-targets --all-features`.
+- [x] Run `openspec validate add-release-workflow-docs --type change --strict`.
 - [ ] After implementation lands, manually verify publishing with a test tag before treating the release process as production-ready.
