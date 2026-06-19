@@ -1,7 +1,7 @@
 ## 1. Packaging Configuration
 
-- [ ] Add `Packager.toml` with Lem metadata, bundled icon settings, release build command, and platform package formats for Windows NSIS, macOS app/DMG, and Linux AppImage/deb.
-- [ ] Confirm the package config builds from the checked-in TypeScript bridge artifact and does not require signing credentials.
+- [x] Add `Packager.toml` with Lem metadata, bundled icon settings, release build command, and platform package formats for Windows NSIS, macOS app/DMG, and Linux AppImage/deb.
+- [x] Confirm the package config builds from the checked-in TypeScript bridge artifact and does not require signing credentials.
 
 ## 2. Release Workflow
 
