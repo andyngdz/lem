@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Keep version-update PRs disabled; security updates still use this config.
+    open-pull-requests-limit: 0
+    ignore:
+      # glib 0.18.5 is held by the GTK3 stack through gtk, wry, and tray-icon.
+      # Dependabot cannot currently resolve the advisory to glib >= 0.20.0.
+      - dependency-name: "glib"
+        versions:
+          - ">= 0.20.0"
