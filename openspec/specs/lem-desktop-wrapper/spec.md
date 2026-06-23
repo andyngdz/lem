@@ -72,6 +72,24 @@ The system SHALL present the embedded page without the Facebook top bar, SHALL d
 - **THEN** no scrollbar is rendered
 - **AND** the user can still scroll the content
 
+### Requirement: Link and popup routing
+The system SHALL open external HTTP(S) links from the embedded page in the operating system's default browser, while keeping Facebook and Messenger navigation and popups inside the embedded webview session.
+
+#### Scenario: External chat link opens in the default browser
+- **WHEN** the user activates a non-Facebook and non-Messenger HTTP(S) link in the embedded page
+- **THEN** Lem opens the link in the operating system's default browser
+- **AND** the embedded webview does not navigate away from the current Messenger session
+
+#### Scenario: Facebook outbound redirect opens the target link
+- **WHEN** the user activates a Facebook or Messenger outbound redirect link with an HTTP(S) target URL
+- **THEN** Lem opens the decoded target URL in the operating system's default browser
+- **AND** the embedded webview does not navigate to the redirect page
+
+#### Scenario: Messenger popup stays in Lem
+- **WHEN** the embedded page requests a Facebook or Messenger popup, such as a call window
+- **THEN** Lem allows the popup to open inside the embedded webview context
+- **AND** the popup reuses the embedded Facebook session
+
 ### Requirement: System tray presence
 The system SHALL display a system-tray icon, using the bundled application icon, after the user first closes Lem into the background, and the icon SHALL expose a menu with an `Open Lem` action, a `Sign out` action, and a `Quit` action.
 
