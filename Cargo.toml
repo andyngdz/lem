@@ -19,5 +19,9 @@ wry = "0.55"
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.18"
 
+[target.'cfg(target_os = "windows")'.dependencies]
+webview2-com = "0.38.2"
+windows-core = "0.61"
+
 [target.'cfg(target_os = "windows")'.build-dependencies]
 winresource = "0.1.31"

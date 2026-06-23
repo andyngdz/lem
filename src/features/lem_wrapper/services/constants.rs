@@ -1,12 +1,14 @@
-#[cfg(test)]
+#[cfg(any(target_os = "windows", test))]
 pub(super) const APP_ID: &str = "dev.andyng.lem";
 pub(super) const APP_QUALIFIER: &str = "dev";
 pub(super) const APP_ORGANIZATION: &str = "andyng";
 pub(super) const APP_APPLICATION: &str = "lem";
 
 #[cfg(target_os = "windows")]
-/// Applies no explicit app ID so unpackaged Windows runs use the backend default.
-pub(super) fn apply_native_notification_app_id(_notification: &mut notify_rust::Notification) {}
+/// Applies Lem's installed Windows AppUserModelID to native notifications.
+pub(super) fn apply_native_notification_app_id(notification: &mut notify_rust::Notification) {
+    notification.app_id(APP_ID);
+}
 
 #[cfg(not(target_os = "windows"))]
 /// Leaves native notifications unchanged on platforms without `notify-rust` app ID support.

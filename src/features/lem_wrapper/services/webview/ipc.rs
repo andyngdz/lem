@@ -49,6 +49,8 @@ mod tests {
         assert!(NOTIFICATION_BRIDGE_SCRIPT.contains("postMessage(JSON.stringify"));
         assert!(NOTIFICATION_BRIDGE_SCRIPT.contains("Notification"));
         assert!(NOTIFICATION_BRIDGE_SCRIPT.contains("requestPermission"));
+        assert!(NOTIFICATION_BRIDGE_SCRIPT.contains("ServiceWorkerRegistration"));
+        assert!(NOTIFICATION_BRIDGE_SCRIPT.contains("showNotification"));
         assert!(NOTIFICATION_BRIDGE_SCRIPT.contains("\"notification\""));
     }
 
