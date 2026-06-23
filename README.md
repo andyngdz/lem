@@ -66,12 +66,12 @@ Releases are created from Git tags that start with `v`.
 3. Create and push a matching tag:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 The tag version must match the `Cargo.toml` package version. For example,
-`v0.1.0` requires `version = "0.1.0"`.
+`v0.1.1` requires `version = "0.1.1"`.
 
 Pushing a matching tag runs the `Release` GitHub Actions workflow. The workflow
 checks and builds the TypeScript notification bridge, builds release packages

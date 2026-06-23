@@ -1,6 +1,6 @@
 name = "lem"
 product-name = "Lem"
-version = "0.1.0"
+version = "0.1.1"
 identifier = "dev.andyng.lem"
 description = "A small desktop wrapper for Facebook Messages."
 long-description = "Lem wraps Facebook Messages in a desktop webview and forwards web notifications to native OS notifications."
