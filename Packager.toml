@@ -4,11 +4,14 @@ version = "0.1.0"
 identifier = "dev.andyng.lem"
 description = "A small desktop wrapper for Facebook Messages."
 long-description = "Lem wraps Facebook Messages in a desktop webview and forwards web notifications to native OS notifications."
-icons = ["assets/lem.png"]
+icons = ["assets/lem.ico", "assets/lem.png"]
 formats = ["nsis", "app", "dmg", "appimage", "deb"]
 out-dir = "target/packager"
 binaries-dir = "target/release"
 before-packaging-command = "cargo build --release"
+
+[nsis]
+installer-icon = "assets/lem.ico"
 
 [[binaries]]
 path = "lem"
