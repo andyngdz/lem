@@ -1,4 +1,5 @@
 mod bounds;
+mod external_links;
 mod ipc;
 mod platform;
 mod profile;
@@ -111,6 +112,10 @@ fn create_webview_runtime(
         .with_bounds(bounds::webview_bounds(size))
         .with_initialization_script_for_main_only(ipc::initialization_script(), false)
         .with_ipc_handler(ipc::handle_request)
+        .with_navigation_handler(|url| external_links::handle_navigation(&url))
+        .with_new_window_req_handler(|url, _features| {
+            external_links::handle_new_window_request(&url)
+        })
         .with_clipboard(true);
     let webview = builder
         .build_as_child(&parent_window)
