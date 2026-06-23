@@ -8,6 +8,7 @@ use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, 
 const APP_NAME: &str = "Lem";
 const LEM_ICON_PNG: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/assets/lem.png"));
 const OPEN_MENU_ID: &str = "lem-open";
+const SIGN_OUT_MENU_ID: &str = "lem-sign-out";
 const QUIT_MENU_ID: &str = "lem-quit";
 const TRAY_ICON_SIZE: u32 = 64;
 
@@ -19,6 +20,7 @@ thread_local! {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TrayAction {
     Open,
+    SignOut,
     Quit,
 }
 
@@ -41,6 +43,7 @@ pub(crate) enum TrayError {
 struct TrayRuntime {
     _tray_icon: TrayIcon,
     open_menu_id: MenuId,
+    sign_out_menu_id: MenuId,
     quit_menu_id: MenuId,
 }
 
@@ -77,11 +80,13 @@ pub(crate) fn poll_actions() -> Vec<TrayAction> {
 
 fn build_runtime() -> Result<TrayRuntime, TrayError> {
     let open_item = MenuItem::with_id(OPEN_MENU_ID, "Open Lem", true, None);
+    let sign_out_item = MenuItem::with_id(SIGN_OUT_MENU_ID, "Sign out", true, None);
     let quit_item = MenuItem::with_id(QUIT_MENU_ID, "Quit", true, None);
     let open_menu_id = open_item.id().clone();
+    let sign_out_menu_id = sign_out_item.id().clone();
     let quit_menu_id = quit_item.id().clone();
     let tray_menu = Menu::new();
-    tray_menu.append_items(&[&open_item, &quit_item])?;
+    tray_menu.append_items(&[&open_item, &sign_out_item, &quit_item])?;
 
     let tray_icon = TrayIconBuilder::new()
         .with_menu(Box::new(tray_menu))
@@ -92,6 +97,7 @@ fn build_runtime() -> Result<TrayRuntime, TrayError> {
     Ok(TrayRuntime {
         _tray_icon: tray_icon,
         open_menu_id,
+        sign_out_menu_id,
         quit_menu_id,
     })
 }
@@ -109,6 +115,7 @@ fn runtime_menu_action(selected_menu_id: &MenuId) -> Option<TrayAction> {
         runtime_cell.borrow().as_ref().and_then(|runtime| {
             menu_action(
                 &runtime.open_menu_id,
+                &runtime.sign_out_menu_id,
                 &runtime.quit_menu_id,
                 selected_menu_id,
             )
@@ -118,11 +125,16 @@ fn runtime_menu_action(selected_menu_id: &MenuId) -> Option<TrayAction> {
 
 fn menu_action(
     open_menu_id: &MenuId,
+    sign_out_menu_id: &MenuId,
     quit_menu_id: &MenuId,
     selected_menu_id: &MenuId,
 ) -> Option<TrayAction> {
     if selected_menu_id == open_menu_id {
         return Some(TrayAction::Open);
+    }
+
+    if selected_menu_id == sign_out_menu_id {
+        return Some(TrayAction::SignOut);
     }
 
     if selected_menu_id == quit_menu_id {
@@ -159,21 +171,50 @@ mod tests {
     #[test]
     fn menu_action_maps_open_item() {
         let open_menu_id = MenuId::new("open");
+        let sign_out_menu_id = MenuId::new("sign-out");
         let quit_menu_id = MenuId::new("quit");
 
         assert_eq!(
-            menu_action(&open_menu_id, &quit_menu_id, &open_menu_id),
+            menu_action(
+                &open_menu_id,
+                &sign_out_menu_id,
+                &quit_menu_id,
+                &open_menu_id
+            ),
             Some(TrayAction::Open)
+        );
+    }
+
+    #[test]
+    fn menu_action_maps_sign_out_item() {
+        let open_menu_id = MenuId::new("open");
+        let sign_out_menu_id = MenuId::new("sign-out");
+        let quit_menu_id = MenuId::new("quit");
+
+        assert_eq!(
+            menu_action(
+                &open_menu_id,
+                &sign_out_menu_id,
+                &quit_menu_id,
+                &sign_out_menu_id
+            ),
+            Some(TrayAction::SignOut)
         );
     }
 
     #[test]
     fn menu_action_maps_quit_item() {
         let open_menu_id = MenuId::new("open");
+        let sign_out_menu_id = MenuId::new("sign-out");
         let quit_menu_id = MenuId::new("quit");
 
         assert_eq!(
-            menu_action(&open_menu_id, &quit_menu_id, &quit_menu_id),
+            menu_action(
+                &open_menu_id,
+                &sign_out_menu_id,
+                &quit_menu_id,
+                &quit_menu_id
+            ),
             Some(TrayAction::Quit)
         );
     }
@@ -181,11 +222,17 @@ mod tests {
     #[test]
     fn menu_action_ignores_unknown_item() {
         let open_menu_id = MenuId::new("open");
+        let sign_out_menu_id = MenuId::new("sign-out");
         let quit_menu_id = MenuId::new("quit");
         let unknown_menu_id = MenuId::new("unknown");
 
         assert_eq!(
-            menu_action(&open_menu_id, &quit_menu_id, &unknown_menu_id),
+            menu_action(
+                &open_menu_id,
+                &sign_out_menu_id,
+                &quit_menu_id,
+                &unknown_menu_id
+            ),
             None
         );
     }

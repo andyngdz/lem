@@ -40,6 +40,12 @@ pub(crate) enum WebviewError {
 
     #[error("failed to resize Lem webview")]
     Resize(#[source] wry::Error),
+
+    #[error("failed to clear Lem webview browsing data")]
+    ClearBrowsingData(#[source] wry::Error),
+
+    #[error("failed to navigate Lem webview after sign out")]
+    NavigateAfterSignOut(#[source] wry::Error),
 }
 
 struct WebviewRuntime {
@@ -84,6 +90,20 @@ pub(crate) fn resize_lem_webview(size: Size) -> Result<(), WebviewError> {
 
         if let Some(existing_runtime) = runtime.as_ref() {
             set_webview_bounds(existing_runtime, size)?;
+        }
+
+        Ok(())
+    })
+}
+
+/// Clears the Lem webview session data and reloads the logged-out entry point.
+pub(crate) fn sign_out() -> Result<(), WebviewError> {
+    WEBVIEW_RUNTIME.with(|runtime_cell| {
+        let runtime = runtime_cell.borrow();
+
+        if let Some(existing_runtime) = runtime.as_ref() {
+            clear_webview_browsing_data(existing_runtime)?;
+            navigate_to_lem(existing_runtime)?;
         }
 
         Ok(())
@@ -136,4 +156,18 @@ fn set_webview_bounds(runtime: &WebviewRuntime, size: Size) -> Result<(), Webvie
         .webview
         .set_bounds(bounds::webview_bounds(size))
         .map_err(WebviewError::Resize)
+}
+
+fn clear_webview_browsing_data(runtime: &WebviewRuntime) -> Result<(), WebviewError> {
+    runtime
+        .webview
+        .clear_all_browsing_data()
+        .map_err(WebviewError::ClearBrowsingData)
+}
+
+fn navigate_to_lem(runtime: &WebviewRuntime) -> Result<(), WebviewError> {
+    runtime
+        .webview
+        .load_url(LEM_URL)
+        .map_err(WebviewError::NavigateAfterSignOut)
 }

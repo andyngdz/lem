@@ -73,16 +73,16 @@ The system SHALL present the embedded page without the Facebook top bar, SHALL d
 - **AND** the user can still scroll the content
 
 ### Requirement: System tray presence
-The system SHALL display a system-tray icon, using the bundled application icon, after the user first closes Lem into the background, and the icon SHALL expose a menu with an `Open Lem` action and a `Quit` action.
+The system SHALL display a system-tray icon, using the bundled application icon, after the user first closes Lem into the background, and the icon SHALL expose a menu with an `Open Lem` action, a `Sign out` action, and a `Quit` action.
 
 #### Scenario: Tray icon appears after closing to background
 - **WHEN** the user activates the window close control
 - **THEN** a tray icon using the bundled application icon is shown in the system tray/notification area
 - **AND** the icon remains present while the app process runs
 
-#### Scenario: Tray menu exposes open and quit
+#### Scenario: Tray menu exposes open, sign out, and quit
 - **WHEN** the user opens the tray icon's menu
-- **THEN** the menu shows an `Open Lem` action and a `Quit` action
+- **THEN** the menu shows an `Open Lem` action, a `Sign out` action, and a `Quit` action
 
 ### Requirement: Close to background
 The system SHALL treat the window close control as a request to hide the window and keep the process running, rather than exiting, while the tray icon remains active. The system SHALL show a native operating-system notification stating the app is still running in the background the first time the window is closed into the background for the `dev.andyng.lem` app data directory, and SHALL stay silent on later close-to-background requests across future app launches.
@@ -109,6 +109,15 @@ The system SHALL show and focus the window when the user selects the tray `Open 
 - **WHEN** the window is hidden and the user selects `Open Lem` from the tray menu
 - **THEN** the window is shown again and receives focus
 - **AND** the embedded session continues without reloading
+
+### Requirement: Sign out from tray
+The system SHALL clear the Lem webview's browsing data and show the logged-out entry point when the user selects the tray `Sign out` action.
+
+#### Scenario: Sign out clears webview session
+- **WHEN** the user selects `Sign out` from the tray menu
+- **THEN** Lem clears the webview cookies and storage for the saved profile
+- **AND** the window is shown and receives focus
+- **AND** the embedded webview navigates to `https://www.facebook.com/messages`
 
 ### Requirement: Quit from tray
 The system SHALL fully exit the app and remove the tray icon when the user selects the tray `Quit` action.
