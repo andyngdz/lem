@@ -5,6 +5,8 @@ Lem is a small desktop wrapper for Facebook Messages. It opens
 session in a local webview profile, forwards web notifications to native OS
 notifications, and can keep running from the system tray.
 
+![Lem showing the Facebook Messages chat list](screenshots/Lem.png)
+
 ## Unofficial App
 
 Lem is not official Facebook or Meta software. It is not affiliated with,
@@ -13,8 +15,9 @@ around the public Facebook Messages web experience.
 
 ## Install
 
-Download the recommended package for your operating system from a GitHub
-Release:
+Download the recommended package for your operating system from the
+[latest GitHub Release](https://github.com/andyngdz/lem/releases/latest), or
+browse [all releases](https://github.com/andyngdz/lem/releases):
 
 - Windows: use the NSIS `.exe` installer.
 - macOS: use the `.dmg` for normal installs, or the `.app` package when you
@@ -66,17 +69,17 @@ Releases are created from Git tags that start with `v`.
 3. Create and push a matching tag:
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 The tag version must match the `Cargo.toml` package version. For example,
-`v0.1.0` requires `version = "0.1.0"`.
+`v0.1.1` requires `version = "0.1.1"`.
 
 Pushing a matching tag runs the `Release` GitHub Actions workflow. The workflow
 checks and builds the TypeScript notification bridge, builds release packages
-with `cargo-packager`, and uploads the generated packages to the GitHub Release
-for that tag.
+with `cargo-packager`, and uploads the generated packages to the
+[GitHub Release](https://github.com/andyngdz/lem/releases) for that tag.
 
 ## Current Limitations
 
