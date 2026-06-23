@@ -112,7 +112,7 @@ jobs:
           PY
 
       - name: Build package
-        run: cargo packager --release
+        run: cargo packager --release --config Packager.toml
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v4
