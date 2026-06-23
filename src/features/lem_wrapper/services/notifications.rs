@@ -1,5 +1,5 @@
 use super::super::domain::NotificationIpc;
-use super::constants::native_notification_app_id;
+use super::constants::apply_native_notification_app_id;
 use notify_rust::Notification;
 use thiserror::Error;
 
@@ -56,9 +56,7 @@ fn build_notification(notification: &NativeNotification) -> Notification {
         .appname(notification.app_name())
         .summary(notification.summary());
 
-    if let Some(app_id) = native_notification_app_id() {
-        native_notification.app_id(app_id);
-    }
+    apply_native_notification_app_id(&mut native_notification);
 
     if let Some(body) = notification.body() {
         native_notification.body(body);
