@@ -109,12 +109,14 @@ fn create_webview_runtime(
     let builder = WebViewBuilder::new_with_web_context(&mut context)
         .with_url(LEM_URL)
         .with_bounds(bounds::webview_bounds(size))
-        .with_initialization_script(ipc::initialization_script())
+        .with_initialization_script_for_main_only(ipc::initialization_script(), false)
         .with_ipc_handler(ipc::handle_request)
         .with_clipboard(true);
     let webview = builder
         .build_as_child(&parent_window)
         .map_err(WebviewError::Create)?;
+
+    platform::configure_notifications(&webview);
 
     // Re-assert the cropped bounds after construction. The WebView2 controller
     // does not reliably honor the builder bounds for its first paint, which

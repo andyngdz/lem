@@ -18,6 +18,9 @@ const APP_STYLES_CSS = `
 const isPostMessageCallback = (callback) => {
     return callback instanceof Function;
 };
+const isShowNotificationCallback = (callback) => {
+    return callback instanceof Function;
+};
 const postBridgePayload = (payload) => {
     const bridgeIpc = window.ipc;
     if (!bridgeIpc) {
@@ -79,6 +82,25 @@ const installLemNotificationBridge = () => {
         }
         return permissionResult;
     };
+    const installServiceWorkerNotificationBridge = () => {
+        const registrationConstructor = window.ServiceWorkerRegistration;
+        if (!registrationConstructor) {
+            return;
+        }
+        const registrationPrototype = registrationConstructor.prototype;
+        const showNotification = registrationPrototype.showNotification;
+        if (!isShowNotificationCallback(showNotification)) {
+            return;
+        }
+        Object.defineProperty(registrationPrototype, "showNotification", {
+            configurable: true,
+            value: (title, options = {}) => {
+                postNotification(textValue(title), options);
+                return Promise.resolve();
+            },
+            writable: true,
+        });
+    };
     Object.defineProperty(window, "__lemNotificationBridgeInstalled", {
         configurable: false,
         value: true,
@@ -115,5 +137,6 @@ const installLemNotificationBridge = () => {
         value: LemNotification,
         writable: true,
     });
+    installServiceWorkerNotificationBridge();
 };
 installLemNotificationBridge();

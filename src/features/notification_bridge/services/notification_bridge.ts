@@ -17,6 +17,12 @@ const isPostMessageCallback = (
   return callback instanceof Function;
 };
 
+const isShowNotificationCallback = (
+  callback: unknown,
+): callback is ServiceWorkerRegistration["showNotification"] => {
+  return callback instanceof Function;
+};
+
 const postBridgePayload = (payload: IBridgeNotificationPayload) => {
   const bridgeIpc = window.ipc;
 
@@ -100,6 +106,30 @@ const installLemNotificationBridge = () => {
     return permissionResult;
   };
 
+  const installServiceWorkerNotificationBridge = () => {
+    const registrationConstructor = window.ServiceWorkerRegistration;
+
+    if (!registrationConstructor) {
+      return;
+    }
+
+    const registrationPrototype = registrationConstructor.prototype;
+    const showNotification = registrationPrototype.showNotification;
+
+    if (!isShowNotificationCallback(showNotification)) {
+      return;
+    }
+
+    Object.defineProperty(registrationPrototype, "showNotification", {
+      configurable: true,
+      value: (title: string, options: NotificationOptions = {}) => {
+        postNotification(textValue(title), options);
+        return Promise.resolve();
+      },
+      writable: true,
+    });
+  };
+
   Object.defineProperty(window, "__lemNotificationBridgeInstalled", {
     configurable: false,
     value: true,
@@ -148,6 +178,8 @@ const installLemNotificationBridge = () => {
     value: LemNotification,
     writable: true,
   });
+
+  installServiceWorkerNotificationBridge();
 };
 
 installLemNotificationBridge();
