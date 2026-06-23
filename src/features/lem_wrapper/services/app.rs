@@ -162,11 +162,20 @@ impl LemApp {
 
 fn tray_action_task(window_id: window::Id, tray_action: tray::TrayAction) -> Task<Message> {
     match tray_action {
-        tray::TrayAction::Open => {
-            window::set_mode(window_id, window::Mode::Windowed).chain(window::gain_focus(window_id))
+        tray::TrayAction::Open => show_window_task(window_id),
+        tray::TrayAction::SignOut => {
+            if let Err(error) = webview::sign_out() {
+                tracing::warn!(%error, "failed to sign out Lem webview");
+            }
+
+            show_window_task(window_id)
         }
         tray::TrayAction::Quit => window::close(window_id),
     }
+}
+
+fn show_window_task(window_id: window::Id) -> Task<Message> {
+    window::set_mode(window_id, window::Mode::Windowed).chain(window::gain_focus(window_id))
 }
 
 fn startup_error_message(error: webview::WebviewError) -> String {
